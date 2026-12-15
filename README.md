@@ -31,7 +31,7 @@ Run `python3 update.py check` from the repository root for offline validation. T
 
 ## Citation sorting
 
-Select **Citations ↓** to order the filtered library by cumulative OpenAlex citations. In an annual archive, **All years** includes every eligible year and the current issue. Use a field tab to narrow the ranking. Ties use publication date and title. **For you** uses likes and then recency. Screening scores determine inclusion and primary field only.
+Select **Citations ↓** to order the filtered library by cumulative OpenAlex citations. Annual archives stay within the selected year. **All sources** shows the number of papers per journal matching the other filters. Use a field tab to narrow the ranking. Ties use publication date and title. **For you** uses likes and then recency. Screening scores determine inclusion and primary field only.
 
 The weekly build matches the displayed version by DOI, including arXiv DOIs. It never sums counts across versions. A missing match retains the last dated count for that DOI if available. Otherwise the paper sorts below zero-citation papers. A dash means the count is unavailable. OpenAlex indexing may lag publication. Foundations uses the same weekly OpenAlex metrics and OpenAlex publication dates. Its default Foundation rank still uses the annual editorial review with Europe PMC citation counts as a tie-breaker.
 
