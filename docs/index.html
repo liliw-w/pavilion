@@ -178,9 +178,10 @@ function topicOptions(base){
 function citationDays(p){
  return Math.max(1,(Date.parse(p.citedOn)-Date.parse(p.date))/86400000)
 }
+const daysPerMonth=365.2425/12;
 function citationVelocity(p){
  if(p.citations==null||!p.citedOn||p.citedOn<p.date)return null;
- return p.citations*(365.2425/12)/citationDays(p)
+ return p.citations/Math.max(1,citationDays(p)/daysPerMonth)
 }
 function citationSort(){return ['citations','velocity'].includes($('sort').value)}
 function citationLabel(p,velocity){
@@ -190,7 +191,7 @@ function citationLabel(p,velocity){
  const rate=citationVelocity(p);
  if(rate==null)return total+' · Rate unavailable';
  const days=citationDays(p);
- return '<b>'+rate.toFixed(2)+'/mo</b> · '+total+(days<30?' in '+days+' day'+(days===1?'':'s'):'')
+ return '<b>'+rate.toFixed(2)+'/mo</b> · '+total+(days<daysPerMonth?' in '+days+' day'+(days===1?'':'s'):'')
 }
 function rank(p){return Math.max(...p.s)}
 function subset(p,t){return t<0||themeOf(p)===t}
@@ -324,11 +325,11 @@ topicOptions(sourcePapers);
 let sort=$('sort').value;
 const words=$('q').value.toLowerCase().trim().split(/\s+/);
 let rows=sourcePapers.filter(p=>(sort!=='liked'||state[p.i]?.liked)&&subset(p,tab)&&(!$('month').value||p.date.slice(0,7)===$('month').value)&&(!$('tag').value||$('tag').value==='sub:'+topicOf(p)||p.tags.includes($('tag').value))&&words.every(w=>[p.t,themes[themeOf(p)],topics[topicOf(p)],p.venue,p.name,p.url,...p.versions.flatMap(v=>[v.title,v.url,v.venue]),p.summary,p.why,...p.tags,state[p.i]?.note||''].join(' ').toLowerCase().includes(w)));
-$('sort').title=sort==='velocity'?'Total citations divided by time from publication to the OpenAlex check. One month averages 30.44 days. Minimum age is one day.':'For you uses your paper likes. Sign in to sync them across devices. Relevance uses the highest field score.';
+$('sort').title=sort==='velocity'?'Total citations divided by time from publication to the OpenAlex check. One month averages 30.44 days. Papers younger than one month count as one full month.':'For you uses your paper likes. Sign in to sync them across devices. Relevance uses the highest field score.';
 if(byCites){
  const dates=rows.filter(p=>p.citedOn).map(p=>p.citedOn).sort();
  const range=dates.length?(dates[0]===dates.at(-1)?fmt(dates[0]):fmt(dates[0])+' – '+fmt(dates.at(-1))):'';
- $('citationSource').textContent=(sort==='velocity'?'Citations per month since publication · ':'')+'OpenAlex · '+dates.length.toLocaleString('en-US')+' of '+rows.length.toLocaleString('en-US')+' indexed'+(range?' · Checked '+range:'')+(dates.length<rows.length?' · Missing counts shown last':'');
+ $('citationSource').textContent=(sort==='velocity'?'Citations per month · 1-month minimum · ':'')+'OpenAlex · '+dates.length.toLocaleString('en-US')+' of '+rows.length.toLocaleString('en-US')+' indexed'+(range?' · Checked '+range:'')+(dates.length<rows.length?' · Missing counts shown last':'');
 }
 const order=p=>sort==='velocity'?(citationVelocity(p)??-1):byCites?(p.citations??-1):sort==='personal'?boosts.size ? .85*rank(p)+.15*5*(boosts.get(p.i)||0) : rank(p):sort==='score'||sort==='liked'?rank(p):sort==='date'?+p.date.replaceAll('-',''):p.s[sort];
 rows.sort((a,b)=>order(b)-order(a)||rank(b)-rank(a)||b.date.localeCompare(a.date)||a.t.localeCompare(b.t));
