@@ -15,7 +15,7 @@ All times follow America/New_York, including daylight saving time. GitHub may qu
 - Every Saturday at 8 AM, This Week replaces the previous issue with the completed Saturday through Friday window. Earlier results appear under their publication year. Europe PMC queries overlap the previous two weeks to pick up delayed indexing. arXiv failures produce a warning and the next run retries the overlap. Papers indexed later than the overlap can be missed.
 - Every December 14 at 9 AM, Foundations checks the curated list against Europe PMC, refreshes citations and correction links, and ranks papers again. The three editorial ratings retain their 30/30/40 weights. Citations break ties. A missing record, DOI mismatch or detected retraction stops publication for review. Changes to the curated membership and ratings require editorial review.
 
-Weekly ranking averages keyword relevance and the calibrated SPECTER2 percentile for each field. The highest score determines the primary field. Preprints must exceed 80. Published work must qualify for the field in [the journal list](docs/core-journals.csv) and pass its journal threshold. There is no weekly quota. Matching journal articles supersede drafts. The model uses fixed research queries and a frozen calibration sample independent of Foundations.
+Weekly screening averages keyword relevance and the calibrated SPECTER2 percentile for each field. The highest score determines the primary field. Preprints must exceed 80. Published work must qualify for the field in [the journal list](docs/core-journals.csv) and pass its journal threshold. There is no weekly quota. Matching journal articles supersede drafts. The model uses fixed research queries and a frozen calibration sample independent of Foundations.
 
 ## Operations
 
@@ -25,8 +25,8 @@ Run `python3 update.py check` from the repository root for offline validation. T
 
 ## Citation sorting
 
-Select **Citations ↓** to order the filtered library by cumulative OpenAlex citations. In an annual archive, **All years** includes every eligible year and the current issue. Use a field tab to narrow the ranking. Ties use relevance, then publication date and title. The default For you ranking is unchanged.
+Select **Citations ↓** to order the filtered library by cumulative OpenAlex citations. In an annual archive, **All years** includes every eligible year and the current issue. Use a field tab to narrow the ranking. Ties use publication date and title. **For you** uses likes and then recency. Screening scores determine inclusion and primary field only.
 
-The weekly build matches the displayed version by DOI, including arXiv DOIs. It never sums counts across versions. A missing match retains the last dated count for that DOI if available. Otherwise the paper sorts below zero-citation papers. The date shown is the lookup date. OpenAlex indexing may lag publication. Foundations keeps its separate annual Europe PMC ranking.
+The weekly build matches the displayed version by DOI, including arXiv DOIs. It never sums counts across versions. A missing match retains the last dated count for that DOI if available. Otherwise the paper sorts below zero-citation papers. A dash means the count is unavailable. OpenAlex indexing may lag publication. Foundations keeps its separate annual Europe PMC ranking.
 
-**Citation velocity ↓** ranks papers by lifetime citations per month as of each paper's OpenAlex lookup. Elapsed days are divided by 30.436875 (365.2425 / 12), with a minimum denominator of one full month. Sorting uses the unrounded rate. For papers younger than one month, the monthly rate equals the cumulative count. The observation period appears alongside the count. This measure is independent of the default relevance score.
+**Rising ↓** ranks papers by lifetime citations per month as of each paper's OpenAlex lookup. Elapsed days are divided by 30.436875 (365.2425 / 12), with a minimum denominator of one full month. Sorting uses the unrounded rate. For papers younger than one month, the monthly rate equals the cumulative count.

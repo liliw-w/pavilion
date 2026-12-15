@@ -3,11 +3,16 @@ const fs=require('node:fs')
 const vm=require('node:vm')
 const html=fs.readFileSync('docs/index.html','utf8')
 const ctx={}
-vm.runInNewContext(html.slice(html.indexOf('function citationDays('),html.indexOf('function rank(p)')),ctx)
+vm.runInNewContext(html.slice(html.indexOf('function citationDays('),html.indexOf('function subset(p,t)')),ctx)
 const rate=ctx.citationVelocity
 const paper={date:'2026-12-11',citedOn:'2026-12-15',citations:9}
 assert.equal(rate(paper).toFixed(2),'9.00')
-assert.match(ctx.citationLabel(paper,true),/9 citations in 4 days/)
+const cells=ctx.metricCells(paper,'velocity')
+assert.match(cells,/data-label="Citations"[^>]*>9<\/span>/)
+assert.match(cells,/class="metric selected" data-label="Rising"[^>]*>9.00<\/span>/)
+assert.equal(ctx.metricCells({},'personal').split('>—</span>').length,3)
+assert.match(ctx.metricCells({...paper,citations:0},'personal'),/>0.00<\/span>/)
+assert.doesNotMatch(html,/id="citationInfo"|Citation velocity ↓|data-sort="0"|SPECTER2 percentile '\+/)
 assert.equal(rate({...paper,citations:0}),0)
 assert.equal(rate({date:paper.date}),null)
 assert.equal(rate({...paper,date:paper.citedOn,citations:1}),1)
