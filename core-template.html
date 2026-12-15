@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Core journals · The Sutra Pavilion</title>
+<style>
+body{max-width:1120px;margin:32px auto;padding:0 4vw;font:15px/1.55 system-ui;color:#202422;background:#fdfdfc}header{font:bold 22px Georgia;border-bottom:1px solid;padding-bottom:16px}h1{font:38px Georgia;margin:28px 0 0}p,small{color:#555d58}nav{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}select,input{font:inherit;border:1px solid #cdd1ce;color:inherit;padding:8px;border-radius:5px;background:white;max-width:100%}input{flex:1}table{border-spacing:0;width:100%;font-size:14px;text-align:center}th,td{padding:10px 8px;border-bottom:1px solid #ddd}th:first-child,td:last-child{text-align:left;width:27%}td:last-child{width:34%;color:#575f5a}thead{position:sticky;top:0;background:#fdfdfc}thead tr:last-child{background:#edf2ef}td[data-values]{font-variant-numeric:tabular-nums;color:#164e40;font-weight:600}td{color:#b8bcb9}a{color:#164e40}@media(max-width:720px){section{overflow:auto}table{min-width:690px}}
+</style>
+<header>The Sutra Pavilion</header><h1>Core journals</h1>
+<p>Counts show recommended papers in each journal’s core fields. A zero means the journal is included but no paper qualified for that period. A dash marks a field outside the list.</p>
+<nav><select id="field" aria-label="Field"><option>All fields</option><option>Perturbation</option><option>Regulatory Genomics</option><option>Single-cell</option></select><select id="year" aria-label="Year"><option>All years</option><!--years--></select><input id="find" type="search" placeholder="Search journals or research focus" aria-label="Search journals or research focus"></nav>
+<section><table><thead><tr><th>Journal</th><th>Perturbation</th><th>Regulatory Genomics</th><th>Single-cell</th><th>Research focus</th></tr><tr id="totals"></tr></thead>
+<tbody><!--rows--></tbody></table></section>
+<p><a href="index.html">Open the paper library</a> · <a href="core-journals.csv" download>Download list</a></p>
+<script>
+const get=id=>document.getElementById(id);
+function update(){
+ const f=get('field').selectedIndex,y=get('year').selectedIndex,q=get('find').value.trim().toLowerCase();
+ let n=0,counts=[0,0,0],sums=[0,0,0];
+ for(const r of document.querySelectorAll('tbody tr')){
+ const c=r.cells;
+ r.hidden=(f>0&&!c[f].hasAttribute('data-values'))||!(c[0].textContent+' '+c[4].textContent).toLowerCase().includes(q);
+ if(r.hidden)continue;
+ n++;
+ for(let i=0;i<3;i++){
+ const t=c[i+1];if(!t.dataset.values)continue;const values=t.dataset.values.split(",").map(Number);
+ const v=y?values[y-1]:values.reduce((a,b)=>a+b,0);t.textContent=v;counts[i]++;sums[i]+=v;
+ }}
+ get('totals').innerHTML='<th>'+n+' journals</th>'+counts.map((v,i)=>'<th>'+sums[i]+' papers<br><small>'+v+' journals</small></th>').join('')+'<th>Across visible journals</th>';
+}
+document.querySelector('nav').oninput=update;update();
+</script></html>

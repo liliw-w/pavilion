@@ -1,0 +1,26 @@
+{
+  "Perturbation": [
+    "Statistical inference of perturbation effect sizes, hypothesis testing, uncertainty quantification and calibration in CRISPR and Perturb-seq screens",
+    "Heterogeneous and distributional perturbation effects across cell states, donors, genetic backgrounds and stimulation conditions",
+    "Causal effects of genetic perturbations on gene expression programs, regulatory pathways and complex phenotypes",
+    "Integrating perturbation screens with molecular QTLs and genome-wide association studies to infer causal genes and mediation of complex traits",
+    "Statistical modeling of incomplete perturbations, guide assignment errors and variable perturbation efficiency",
+    "Experimental design, sample size and statistical power for pooled and single-cell genetic perturbation screens",
+    "Combinatorial gene perturbations, epistasis and non-additive genetic interactions",
+    "Virtual cell models predicting transcriptional responses to unseen genetic or chemical perturbations"
+  ],
+  "Regulatory Genomics": [
+    "Molecular QTL mapping for gene expression, splicing, chromatin accessibility and protein abundance",
+    "Cell-type-specific and context-dependent genetic effects on molecular traits in response to stimulation",
+    "Noncoding genetic variant interpretation and causal variant-to-gene mapping for complex traits",
+    "Enhancer-promoter interactions and linking cis-regulatory elements to target genes",
+    "Inferring gene regulatory networks, transcription factor activity and regulatory programs in specific cellular contexts"
+  ],
+  "Single-cell": [
+    "Statistical methods for single-cell RNA sequencing, differential expression, abundance, sample replication and cell annotation",
+    "Single-cell representation learning, batch integration and foundation models for cell states",
+    "Computational integration and alignment of single-cell multi-omics data",
+    "Spatial transcriptomics methods for deconvolution and spatial cell-cell interactions",
+    "Inferring cellular dynamics, trajectories, differentiation and RNA velocity from single-cell measurements"
+  ]
+}

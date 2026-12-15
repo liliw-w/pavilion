@@ -1,0 +1,10 @@
+{
+  "specter2_base/tokenizer_config.json": "afea6e85bb539b2c2de8847d92c2a3ae88334c280abbbdb3baaddc5fb7195242",
+  "specter2_base/special_tokens_map.json": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3",
+  "specter2_base/config.json": "6d9d68ca2bfeca756fd807e7c81e8e9d3203d8a002dff19cc42b29edd48e8802",
+  "specter2_base/tokenizer.json": "fcd3fffca5d8fcc0d5863406f5f491293c1e4658ed503f424a30324b70533c0d",
+  "specter2_base/vocab.txt": "f0a650346e51ede8996710f79ba65d83fdb8da05b159f17037b74ba4e3a36c6f",
+  "specter2_base/pytorch_model.bin": "801eda968fad1752fe846a8e572bfdc25202be85544680dda4c99f4589646ebc",
+  "specter2/pytorch_adapter.bin": "5b6105714f78b294daa7e2d181134df12f0acb7a4ec7c1e3c13e512c908db94a",
+  "specter2/adapter_config.json": "1065ad610a661c5169f05d81040fe14429d2cc7ecdf83ed654dca4a62aaf9a8c"
+}

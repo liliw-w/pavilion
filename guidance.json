@@ -1,0 +1,15 @@
+[
+  "Check how the study separates perturbation effects from baseline variability and technical noise.",
+  "Check whether prediction accuracy holds for unseen perturbations and cell states.",
+  "Look for evidence that genetic effects vary across cell types or conditions, and how those differences are tested.",
+  "Compare the proposed allele-to-function link with the experimental or statistical evidence for it.",
+  "Check how regulatory elements are linked to target genes and which links have independent support.",
+  "Check whether the analysis distinguishes regulation from co-expression across cell states.",
+  "Check how cell states are defined and whether they reproduce across samples.",
+  "Look for tests of whether the embedding preserves biology across batches and datasets.",
+  "Compare transfer to new datasets against simpler baselines.",
+  "Check whether alignment retains signals specific to each modality.",
+  "Check whether the analysis separates spatial structure from changes in cell composition.",
+  "Look for independent evidence supporting the inferred direction of cell-state changes.",
+  "Check how the analysis handles biological replication, measurement noise and uncertainty."
+]
