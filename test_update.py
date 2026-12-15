@@ -6,10 +6,17 @@ import update as app
 
 class LibraryTest(unittest.TestCase):
     def test_issue(self):
-        expected = date(2026, 12, 26), date(2027, 1, 1)
-        self.assertEqual(app.issue(date(2027, 1, 2)), expected)
-        self.assertEqual(app.issue(date(2027, 1, 8)), expected)
-        self.assertEqual(app.issue(date(2027, 1, 9))[0], date(2027, 1, 2))
+        expected = date(2026, 12, 7), date(2026, 12, 13)
+        for day in range(14,21):
+            self.assertEqual(app.issue(date(2026, 12, day)), expected)
+        self.assertEqual(app.issue(date(2026,12,21)), (date(2026,12,14), date(2026,12,20)))
+        self.assertEqual(app.issue(date(2027,1,4)), (date(2026,12,28), date(2027,1,3)))
+
+    def test_partial_issue_rejected(self):
+        doc = app.PAGE.read_text()
+        partial = app.put(app.put(doc, 'issueStart', '2026-12-12'), 'issueEnd', '2026-12-14')
+        with self.assertRaises(ValueError):
+            app.validate(partial)
 
     def test_annual(self):
         doc = app.PAGE.read_text()

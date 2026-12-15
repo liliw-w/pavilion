@@ -54,8 +54,8 @@ def annual(doc,today):
     return doc
 
 def issue(today):
-    # Most recent completed Saturday-Friday window.
-    end=today-timedelta(days=(today.weekday()-5)%7+1)
+    # Most recent completed Monday-Sunday window.
+    end=today-timedelta(days=today.weekday()+1)
     return end-timedelta(days=6),end
 
 def group_versions(existing,incoming):
@@ -198,6 +198,10 @@ def weekly(doc,today,preview=False):
     return update_citations(refresh(doc,items,start,end), today, doc)
 
 def validate(doc):
+    start = date.fromisoformat(read(doc, 'issueStart'))
+    end = date.fromisoformat(read(doc, 'issueEnd'))
+    if start.weekday() != 0 or end - start != timedelta(days=6):
+        raise ValueError('A published issue must span Monday through Sunday')
     a=read(doc,'papers')+read(doc,'journals2025')
     assert len(a)>=3200 and len(read(doc,'foundations'))>=100
     assert len({p['i'] for p in a})==len(a)
