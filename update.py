@@ -143,7 +143,15 @@ def refresh(doc,items,start,end):
     return set_core_ids(doc)
 
 def set_core_ids(doc):
-    core=[p['i'] for p in read(doc,'papers')+read(doc,'pastPapers') if not p['preprint'] and key(p['venue']) in CORE and CORE[key(p['venue'])][FIELDS[p['dir']]]=='1']
+    rows = read(doc,'papers') + read(doc,'pastPapers')
+    core = []
+    names = {}
+    for paper in rows:
+        journal = CORE.get(key(paper['venue']))
+        if not paper['preprint'] and journal and journal[FIELDS[paper['dir']]] == '1':
+            core.append(paper['i'])
+            names[paper['venue']] = journal['Journal']
+    doc = put(doc, 'journalNames', dict(sorted(names.items())))
     doc=re.sub('^const coreIds=.*;$','const coreIds=new Set('+json.dumps(sorted(core))+');',doc,flags=re.M)
     return doc
 

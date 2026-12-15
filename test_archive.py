@@ -59,3 +59,12 @@ class PastYearsTest(unittest.TestCase):
         urls = [unquote_plus(call.args[0].full_url) for call in request.call_args_list]
         self.assertIn('[2020-02-28 TO 2020-02-29]', urls[1])
         self.assertIn('[2020-03-01 TO 2020-03-01]', urls[2])
+
+    def test_journal_filter_names(self):
+        from journal_policy import CORE, key
+        doc = update.PAGE.read_text()
+        self.assertEqual(update.set_core_ids(doc), doc)
+        names = update.read(doc, 'journalNames')
+        for paper in update.read(doc, 'pastPapers'):
+            venue = paper['venue']
+            self.assertEqual(names[venue], CORE[key(venue)]['Journal'])
