@@ -84,7 +84,7 @@ textarea{display:block;width:100%;border:1px solid #ccc;border-radius:4px;paddin
 </section>
 <section id="regular"><div id="weekRange" class="hint" style="margin-top:18px"></div>
 <div class="tabs" id="tabs"></div>
-<div class="tools"><select id="month" aria-label="Month"><option value="">All months</option></select><select id="tag" aria-label="Topic"><option value="">All topics</option></select><select id="kind" aria-label="Source"><option value="">All sources</option><option>Journal</option><option>Preprint</option></select><a id="coreList" class="hint" href="core-journals.html" target="_blank" rel="noopener" hidden>View journal list ↗</a><button id="reset" hidden>Reset</button><span class="hint right" id="count" aria-live="polite"></span><select id="sort" aria-label="Sort by"><option value="personal">For you ↓</option><option value="score">Relevance ↓</option><option value="citations">Citations ↓</option><option value="date">Date ↓</option><option value="0">Perturbation ↓</option><option value="1">Regulatory Genomics ↓</option><option value="2">Single-cell ↓</option><option value="liked">Liked only</option></select></div>
+<div class="tools"><select id="month" aria-label="Month"><option value="">All months</option></select><select id="tag" aria-label="Topic"><option value="">All topics</option></select><select id="kind" aria-label="Source"><option value="">All sources</option><option>Journal</option><option>Preprint</option></select><a id="coreList" class="hint" href="core-journals.html" target="_blank" rel="noopener" hidden>View journal list ↗</a><button id="reset" hidden>Reset</button><span class="hint right" id="count" aria-live="polite"></span><select id="sort" aria-label="Sort by"><option value="personal">For you ↓</option><option value="score">Relevance ↓</option><option value="citations">Citations ↓</option><option value="velocity">Citation velocity ↓</option><option value="date">Date ↓</option><option value="0">Perturbation ↓</option><option value="1">Regulatory Genomics ↓</option><option value="2">Single-cell ↓</option><option value="liked">Liked only</option></select></div>
 <div id="citationInfo" class="hint" hidden style="padding:4px 0 10px"><span id="citationSource"></span> <label id="scope" style="white-space:nowrap;margin-left:8px"><input id="allYears" type="checkbox"> All years</label></div>
 <div class="grid thead" id="cols"></div><div id="list"></div><button id="more" hidden style="margin:20px auto;padding:10px 20px">Load more</button></section></main><div id="feedback" hidden><span role="status" id="feedbackText"></span><button id="undoLike">Undo</button></div>
 <script>
@@ -174,6 +174,23 @@ function topicOptions(base){
  group('Subtopics',topics.flatMap((name,i)=>matching.some(p=>topicOf(p)===i)?[[name,'sub:'+i]]:[]));
  group('Tags',[...new Set(matching.flatMap(p=>p.tags))].sort().map(t=>[t,t]));
  el.value=current;if(el.selectedIndex<0)el.selectedIndex=0
+}
+function citationDays(p){
+ return Math.max(1,(Date.parse(p.citedOn)-Date.parse(p.date))/86400000)
+}
+function citationVelocity(p){
+ if(p.citations==null||!p.citedOn||p.citedOn<p.date)return null;
+ return p.citations*(365.2425/12)/citationDays(p)
+}
+function citationSort(){return ['citations','velocity'].includes($('sort').value)}
+function citationLabel(p,velocity){
+ if(p.citations==null)return 'Not indexed';
+ const total=p.citations.toLocaleString('en-US')+' citation'+(p.citations===1?'':'s');
+ if(!velocity)return '<b>'+p.citations.toLocaleString('en-US')+'</b> citation'+(p.citations===1?'':'s');
+ const rate=citationVelocity(p);
+ if(rate==null)return total+' · Rate unavailable';
+ const days=citationDays(p);
+ return '<b>'+rate.toFixed(2)+'/mo</b> · '+total+(days<30?' in '+days+' day'+(days===1?'':'s'):'')
 }
 function rank(p){return Math.max(...p.s)}
 function subset(p,t){return t<0||themeOf(p)===t}
@@ -282,7 +299,7 @@ function weekStart(today){return shift(today,-((new Date(today).getUTCDay()+6)%7
 let shown=100,lastFilter='';
 function render(){
 displayedDate=newYorkDate();const today=issueEnd,start=issueStart;
-const byCites=$('sort').value==='citations';
+const byCites=citationSort();
 const archive=view===0||view===2||view>=2027;
 const across=byCites&&archive&&$('allYears').checked;
 $('citationInfo').hidden=!byCites;
@@ -307,13 +324,13 @@ topicOptions(sourcePapers);
 let sort=$('sort').value;
 const words=$('q').value.toLowerCase().trim().split(/\s+/);
 let rows=sourcePapers.filter(p=>(sort!=='liked'||state[p.i]?.liked)&&subset(p,tab)&&(!$('month').value||p.date.slice(0,7)===$('month').value)&&(!$('tag').value||$('tag').value==='sub:'+topicOf(p)||p.tags.includes($('tag').value))&&words.every(w=>[p.t,themes[themeOf(p)],topics[topicOf(p)],p.venue,p.name,p.url,...p.versions.flatMap(v=>[v.title,v.url,v.venue]),p.summary,p.why,...p.tags,state[p.i]?.note||''].join(' ').toLowerCase().includes(w)));
-$('sort').title='For you uses your paper likes. Sign in to sync them across devices. Relevance uses the highest field score.';
+$('sort').title=sort==='velocity'?'Total citations divided by time from publication to the OpenAlex check. One month averages 30.44 days. Minimum age is one day.':'For you uses your paper likes. Sign in to sync them across devices. Relevance uses the highest field score.';
 if(byCites){
  const dates=rows.filter(p=>p.citedOn).map(p=>p.citedOn).sort();
  const range=dates.length?(dates[0]===dates.at(-1)?fmt(dates[0]):fmt(dates[0])+' – '+fmt(dates.at(-1))):'';
- $('citationSource').textContent='OpenAlex · '+dates.length.toLocaleString('en-US')+' of '+rows.length.toLocaleString('en-US')+' indexed'+(range?' · Checked '+range:'')+(dates.length<rows.length?' · Missing counts shown last':'');
+ $('citationSource').textContent=(sort==='velocity'?'Citations per month since publication · ':'')+'OpenAlex · '+dates.length.toLocaleString('en-US')+' of '+rows.length.toLocaleString('en-US')+' indexed'+(range?' · Checked '+range:'')+(dates.length<rows.length?' · Missing counts shown last':'');
 }
-const order=p=>byCites?(p.citations??-1):sort==='personal'?boosts.size ? .85*rank(p)+.15*5*(boosts.get(p.i)||0) : rank(p):sort==='score'||sort==='liked'?rank(p):sort==='date'?+p.date.replaceAll('-',''):p.s[sort];
+const order=p=>sort==='velocity'?(citationVelocity(p)??-1):byCites?(p.citations??-1):sort==='personal'?boosts.size ? .85*rank(p)+.15*5*(boosts.get(p.i)||0) : rank(p):sort==='score'||sort==='liked'?rank(p):sort==='date'?+p.date.replaceAll('-',''):p.s[sort];
 rows.sort((a,b)=>order(b)-order(a)||rank(b)-rank(a)||b.date.localeCompare(a.date)||a.t.localeCompare(b.t));
 $('count').textContent=count(rows.length);
 $('reset').hidden=!fields.some(k=>k==='q'?$('q').value:$(k).selectedIndex);
@@ -325,7 +342,7 @@ $('more').hidden=shown>=rows.length;
 $('more').textContent='Show '+Math.min(100,rows.length-shown)+' more';
 $('list').innerHTML=rows.slice(0,shown).map(p=>{
 const {i,t,s,venue,date,tags,name,summary,why,url}=p,st=state[i]||{},o=open.has(i);
-return '<article class="item '+(o?'open':'')+'" data-i="'+i+'"><div class="grid row"><button class="bookmark '+(st.saved?'saved':'')+'" data-act="saved" title="'+(st.saved?'Remove bookmark':'Save')+'" aria-pressed="'+!!st.saved+'">'+icon('book')+'</button><div class="paper"><button data-act="open" aria-expanded="'+o+'">'+esc(t)+'</button><div class="meta"><span class="venue">'+esc(venue)+'</span><span>'+date+'</span>'+(byCites?'<span title="'+(p.citedOn?'OpenAlex · '+fmt(p.citedOn):'No citation count available')+'">'+(p.citations==null?'Not indexed':'<b>'+p.citations.toLocaleString('en-US')+'</b> citation'+(p.citations===1?'':'s'))+'</span>':'')+'<span class="sep"></span>'+tags.map(v=>'<button class="tag" data-tag="'+esc(v)+'">'+esc(v)+'</button>').join('')+(st.note?' · Notes':'')+likeButton(i)+'</div></div>'+s.map((v,j)=>'<span title="'+dirs[j]+' · Keywords '+p.kw[j]+' · SPECTER2 percentile '+p.sem[j]+'" data-label="'+short[j]+'" class="score p'+j+(j===p.dir?' top':v<70?' low':'')+'">'+v+'</span>').join('')+'<button class="expand" data-act="open" aria-label="Toggle details" aria-expanded="'+o+'">'+icon('down')+'</button></div>'+
+return '<article class="item '+(o?'open':'')+'" data-i="'+i+'"><div class="grid row"><button class="bookmark '+(st.saved?'saved':'')+'" data-act="saved" title="'+(st.saved?'Remove bookmark':'Save')+'" aria-pressed="'+!!st.saved+'">'+icon('book')+'</button><div class="paper"><button data-act="open" aria-expanded="'+o+'">'+esc(t)+'</button><div class="meta"><span class="venue">'+esc(venue)+'</span><span>'+date+'</span>'+(byCites?'<span title="'+(p.citedOn?'OpenAlex · '+fmt(p.citedOn):'No citation count available')+'">'+citationLabel(p,sort==='velocity')+'</span>':'')+'<span class="sep"></span>'+tags.map(v=>'<button class="tag" data-tag="'+esc(v)+'">'+esc(v)+'</button>').join('')+(st.note?' · Notes':'')+likeButton(i)+'</div></div>'+s.map((v,j)=>'<span title="'+dirs[j]+' · Keywords '+p.kw[j]+' · SPECTER2 percentile '+p.sem[j]+'" data-label="'+short[j]+'" class="score p'+j+(j===p.dir?' top':v<70?' low':'')+'">'+v+'</span>').join('')+'<button class="expand" data-act="open" aria-label="Toggle details" aria-expanded="'+o+'">'+icon('down')+'</button></div>'+
 (o?'<div class="detail"><p class="hint">'+themes[themeOf(p)]+' · '+topics[topicOf(p)]+'</p><p><b>'+esc(name)+'</b>'+esc(summary)+'</p><p><b>Why it matters</b>'+esc(why)+'</p>'+breakdown(p)+'<div class="actions"><a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+(p.versions.length?'Published article':'Open paper')+' ↗</a>'+versionLinks(p)+'<button data-act="note">'+(notes.has(i)?'Hide notes':st.note?'View notes':'Add note')+'</button></div>'+(notes.has(i)?'<textarea rows="3" placeholder="Write a research note…" aria-label="Paper notes">'+esc(st.note||'')+'</textarea>':'')+'</div>':'')+'</article>'}).join('')||'<div class="empty">'+(!base.length?'No papers yet. <button data-view="0">Browse 2026</button>':'No matches.  <button data-clear>Clear filters</button>')+'</div>';
 }
 document.addEventListener('click',e=>{
@@ -333,7 +350,7 @@ const b=e.target.closest('button');if(!b)return;let d=b.dataset;
 if('view'in d||b.id==='home'){view=+(d.view??3);if(view>=2027||view===5||view===0||view===2||location.hash)history.replaceState(null,'',view===5?'#foundations':view===0?'#2026':view===2?'#2025':view>=2027?'#'+view:location.href.split('#')[0]);resetFoundations();tab=-1;clear();open.clear()}
 else if(b.id==='more'){shown+=100}
 else if('fdir' in d){fdir=+d.fdir;if(fdir===-1)$('q').value='';expanded=false;open.clear();$('fyear').value='';$('fsort').value='rank'}
-else if('tab'in d){tab=+d.tab;if($('sort').value!=='citations')$('sort').selectedIndex=0;$('tag').selectedIndex=0;open.clear()}
+else if('tab'in d){tab=+d.tab;if(!citationSort())$('sort').selectedIndex=0;$('tag').selectedIndex=0;open.clear()}
 else if('sort'in d){$('sort').value=d.sort}
 else if(d.tag){$('tag').value=$('tag').value===d.tag?'':d.tag}
 else if(b.id==='reset'||'clear'in d){clear()}
@@ -345,7 +362,7 @@ render();if('view'in d||b.id==='home')window.scrollTo(0,0)
 });
 $('list').oninput=$('flist').oninput=e=>{let i=e.target.closest('article').dataset.i;state[i]??={};state[i].note=e.target.value;save(i,'note')};
 $('allYears').onchange=()=>{$('month').selectedIndex=0;render()};
-$('sort').addEventListener('change',()=>{if($('allYears').checked){$('allYears').checked=false;$('month').selectedIndex=0}});
+$('sort').addEventListener('change',()=>{if(!citationSort()&&$('allYears').checked){$('allYears').checked=false;$('month').selectedIndex=0}});
 for(let k of fields)$(k).addEventListener(k==='q'?'input':'change',render);
 document.onkeydown=e=>{if(e.key==='/'&&!['INPUT','TEXTAREA'].includes(e.target.tagName) ){e.preventDefault();$('q').focus()}};
 render();
