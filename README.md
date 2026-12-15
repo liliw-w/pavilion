@@ -1,4 +1,4 @@
-# The Sutra Pavilion
+# Pavilion
 
 [Open the library](https://liliw-w.github.io/sutra-pavilion/) · [Refresh history](https://github.com/liliw-w/sutra-pavilion/actions/workflows/refresh.yml)
 
