@@ -17,6 +17,12 @@ All times follow America/New_York, including daylight saving time. GitHub may qu
 
 Weekly screening averages keyword relevance and the calibrated SPECTER2 percentile for each field. The highest score determines the primary field. Preprints must exceed 80. Published work must qualify for the field in [the journal list](docs/core-journals.csv) and pass its journal threshold. There is no weekly quota. Matching journal articles supersede drafts. The model uses fixed research queries and a frozen calibration sample independent of Foundations.
 
+## Past Years
+
+[Past Years](https://liliw-w.github.io/pavilion/#past-years) opens both journal archives ranked by Rising. Select [2025](https://liliw-w.github.io/pavilion/#2025) or [2024](https://liliw-w.github.io/pavilion/#2024) to view just that year. The year follows the first publication date indexed by Europe PMC, including online publication. Preprints are excluded.
+
+Each archive uses the same six searches across four quarters, deduplication, hybrid scoring and field-specific journal policy. Weekly updates refresh citation metrics. To append another historical year through 2025, use the model environment from the refresh workflow and run `python archive_year.py YEAR`. Existing years are protected against replacement. Raw query results and model caches stay outside the published website.
+
 ## Operations
 
 In **Actions → Refresh library → Run workflow**, select **test** to preview both jobs without committing. Choose **weekly** or **annual** to rebuild and publish. An earlier issue cannot overwrite a newer one. The workflow checks file hashes for the document encoder, validates data and commits generated pages before calling **Publish Pages**. To redeploy the current files without refreshing, run **Publish Pages** directly.

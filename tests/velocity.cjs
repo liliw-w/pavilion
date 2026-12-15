@@ -19,7 +19,7 @@ assert.equal(rate({...paper,date:paper.citedOn,citations:1}),1)
 assert.equal(rate({...paper,date:'2026-11-15'}),9)
 assert.equal(rate({...paper,date:'2026-11-14'}),9/(31/30.436875))
 assert.equal(rate({...paper,date:'2026-12-16'}),null)
-const rows=['papers','journals2025'].flatMap(name=>JSON.parse(html.match(new RegExp('^const '+name+'=(.*);$','m'))[1]))
+const rows=['papers','pastPapers'].flatMap(name=>JSON.parse(html.match(new RegExp('^const '+name+'=(.*);$','m'))[1]))
 for(const p of rows){
  if(p.citations==null){assert.equal(rate(p),null);continue}
  const days=Math.max(30.436875,(new Date(p.citedOn)-new Date(p.date))/86400000)

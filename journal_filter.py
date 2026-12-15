@@ -10,9 +10,9 @@ SERVERS = re.compile(r'rxiv|preprints?|research square|ssrn|wellcome open resear
 # Cold Spring Harbor also issues 10.1101/gr.* and 10.1101/gad.* for journal articles.
 DOI = re.compile(r'^10\.(?:1101/\d|(?:64898|21203|2139|31219|31234|20944|35542|48550|5281)/)', re.I)
 
-def journal_version(p):
+def journal_version(p, year=2025):
     kinds={kind.strip().lower() for kind in p.get('types',[])}
-    return (p.get('published','').startswith('2025-')
+    return (p.get('published','').startswith(str(year)+'-')
             and p.get('id','').startswith(('MED:', 'PMC:'))
             and bool(p.get('journal','').strip())
             and bool(kinds & ARTICLE_TYPES) and not kinds & EXCLUDED

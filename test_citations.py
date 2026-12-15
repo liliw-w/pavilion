@@ -30,7 +30,7 @@ class CitationTests(unittest.TestCase):
         doc=update.PAGE.read_text()
         result=update.update_citations(doc,date(2026,12,19),doc,foundation_records={})
         update.validate(result)
-        for k in ['papers','journals2025','foundations']:
+        for k in ['papers','pastPapers','foundations']:
             self.assertEqual(update.read(doc,k),update.read(result,k))
 
     def test_classic_metrics_preserve_rank(self):

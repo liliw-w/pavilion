@@ -138,16 +138,19 @@ def refresh(doc,items,start,end):
     new_ids=[i for p in done for i in [p['i'],*p['merged']]]
     assert len(set(new_ids))==len(new_ids)
     assert {p['i'] for p in papers}<=set(new_ids)
-    core=[p['i'] for p in done+read(doc,'journals2025') if not p['preprint'] and key(p['venue']) in CORE and CORE[key(p['venue'])][FIELDS[p['dir']]]=='1']
-    doc=re.sub('^const coreIds=.*;$','const coreIds=new Set('+json.dumps(sorted(core))+');',doc,flags=re.M)
     doc=put(put(put(doc,'papers',done),'issueStart',str(start)),'issueEnd',str(end))
     print('Window',start,end,'screened',len(items),'encoded',len(pending),'weekly',sum(p['eligible'] and str(start)<=p['date']<=str(end) for p in done))
+    return set_core_ids(doc)
+
+def set_core_ids(doc):
+    core=[p['i'] for p in read(doc,'papers')+read(doc,'pastPapers') if not p['preprint'] and key(p['venue']) in CORE and CORE[key(p['venue'])][FIELDS[p['dir']]]=='1']
+    doc=re.sub('^const coreIds=.*;$','const coreIds=new Set('+json.dumps(sorted(core))+');',doc,flags=re.M)
     return doc
 
 def journal_page(doc):
     rows,names=registry()
     counts=Counter()
-    all_rows=read(doc,'papers')+read(doc,'journals2025')
+    all_rows=read(doc,'papers')+read(doc,'pastPapers')
     years=sorted({p['date'][:4] for p in all_rows},reverse=True)
     for p in all_rows:
         if p['preprint'] or not p['eligible']:continue
@@ -163,7 +166,7 @@ def journal_page(doc):
     return template.replace('<!--years-->',''.join('<option>'+y+'</option>' for y in years))
 
 def update_citations(doc, today, prior, counts=None, foundation_records=None):
-    names = ('papers', 'journals2025')
+    names = ('papers', 'pastPapers')
     groups = [read(doc, name) for name in names]
     previous = {citations.doi(p['url']):dict(citations=p['citations'], citedOn=p['citedOn'])
                 for name in names for p in read(prior, name)
@@ -202,7 +205,9 @@ def validate(doc):
     end = date.fromisoformat(read(doc, 'issueEnd'))
     if start.weekday() != 0 or end - start != timedelta(days=6):
         raise ValueError('A published issue must span Monday through Sunday')
-    a=read(doc,'papers')+read(doc,'journals2025')
+    past=read(doc,'pastPapers')
+    assert all(p['eligible'] and not p['preprint'] and p['date'][:4]<'2026' and p['i']<0 for p in past)
+    a=read(doc,'papers')+past
     assert len(a)>=3200 and len(read(doc,'foundations'))>=100
     assert len({p['i'] for p in a})==len(a)
     assert read(doc,'semanticQueries')==hybrid.QUERIES
