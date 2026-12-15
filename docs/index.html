@@ -300,7 +300,7 @@ topicOptions(sourcePapers);
 let sort=$('sort').value;
 const words=$('q').value.toLowerCase().trim().split(/\s+/);
 let rows=sourcePapers.filter(p=>(sort!=='liked'||state[p.i]?.liked)&&subset(p,tab)&&rank(p)>=+$('min').value&&(!$('month').value||p.date.slice(0,7)===$('month').value)&&(!$('tag').value||$('tag').value==='sub:'+topicOf(p)||p.tags.includes($('tag').value))&&words.every(w=>[p.t,themes[themeOf(p)],topics[topicOf(p)],p.venue,p.name,p.url,...p.versions.flatMap(v=>[v.title,v.url,v.venue]),p.summary,p.why,...p.tags,state[p.i]?.note||''].join(' ').toLowerCase().includes(w)));
-$('sort').title='For you uses your likes in this browser. Relevance uses the highest field score.';
+$('sort').title='For you uses your paper likes. Sign in to sync them across devices. Relevance uses the highest field score.';
 const order=p=>sort==='personal'?boosts.size ? .85*rank(p)+.15*5*(boosts.get(p.i)||0) : rank(p):sort==='score'||sort==='liked'?rank(p):sort==='date'?+p.date.replaceAll('-',''):p.s[sort];
 rows.sort((a,b)=>order(b)-order(a)||rank(b)-rank(a)||b.date.localeCompare(a.date)||a.t.localeCompare(b.t));
 $('count').textContent=count(rows.length);
