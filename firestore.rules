@@ -1,0 +1,18 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/papers/{paper} {
+      function owner() {
+        return request.auth != null && request.auth.uid == uid
+          && request.auth.token.firebase.sign_in_provider == 'google.com';
+      }
+      allow read, delete: if owner();
+      allow create, update: if owner()
+        && request.resource.data.keys().hasOnly(['liked','saved','note'])
+        && request.resource.data.get('liked', false) is bool
+        && request.resource.data.get('saved', false) is bool
+        && request.resource.data.get('note', '') is string
+        && request.resource.data.get('note', '').size() <= 100000;
+    }
+  }
+}

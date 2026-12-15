@@ -1,0 +1,24 @@
+name: Test private libraries
+on:
+  workflow_dispatch:
+  push:
+    paths: ['firestore.rules', 'tests/**', '.github/workflows/privacy.yml', 'docs/account.js']
+permissions:
+  contents: read
+jobs:
+  isolation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-audit firebase@11.10.0 @firebase/rules-unit-testing@4 firebase-tools@14
+      - run: npx firebase emulators:exec --project demo-sutra --only firestore "node tests/rules.cjs"
