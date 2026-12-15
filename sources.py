@@ -3,7 +3,7 @@ import urllib.parse, urllib.request, json, time, gzip, html, re, unicodedata
 from urllib.parse import unquote
 import xml.etree.ElementTree as ET
 from queries import queries, terms
-from datetime import date
+from datetime import date,timedelta
 def clean(s):
     return ' '.join(re.sub('<[^>]{1,100}>',' ',html.unescape(s or '')).split())
 def keys(p):
@@ -31,23 +31,42 @@ def request(url):
 
 def epmc(query,size=250):
     cursor='*'
+    seen=set()
     while True:
         url='https://www.ebi.ac.uk/europepmc/webservices/rest/search?'+urllib.parse.urlencode(
           dict(query=query,pageSize=size,format='json',resultType='core',cursorMark=cursor))
         result=json.loads(request(url))
         page=result['resultList']['result']
-        yield from page
-        if not page or len(page)<size:return
+        for p in page:
+            key=(p['source'],p['id'])
+            if key not in seen:
+                seen.add(key)
+                yield p
+        if len(seen)>=result['hitCount']:return
         mark=result.get('nextCursorMark')
-        if not mark or mark==cursor:return
+        if not page or not mark or mark==cursor:raise ValueError('Incomplete Europe PMC pagination')
         cursor=mark
         time.sleep(.5)
+
+def search_window(query,start,end):
+    # A long interval can exhaust server-side pagination. Reissue disjoint
+    # half-intervals without yielding the first incomplete attempt.
+    try:
+        return list(epmc(f'({query}) AND FIRST_PDATE:[{start} TO {end}] AND (SRC:MED OR SRC:PPR OR SRC:PMC)'))
+    except (OSError,ValueError) as error:
+        first,last=date.fromisoformat(start),date.fromisoformat(end)
+        if (last-first).days<6:raise
+        middle=first+timedelta(days=(last-first).days//2)
+        print('Splitting interval',start,end,type(error).__name__,flush=True)
+        return (search_window(query,start,str(middle))+
+                search_window(query,str(middle+timedelta(days=1)),end))
+
 
 def europe(start,end,queries=queries):
     from integrity import status
     seen=set()
     for name,query in queries.items():
-        for p in epmc(f'({query}) AND FIRST_PDATE:[{start} TO {end}] AND (SRC:MED OR SRC:PPR OR SRC:PMC)'):
+        for p in search_window(query,start,end):
             identifier=p['source']+':'+p['id']
             if identifier in seen:continue
             seen.add(identifier)

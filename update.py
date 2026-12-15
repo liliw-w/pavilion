@@ -1,6 +1,7 @@
 """Incremental Pages builds. Run from the repository root."""
 import argparse, html, json, re, sys, time
 from collections import defaultdict,Counter
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -227,16 +228,27 @@ def backfill(doc,today):
     start=date.fromisoformat(read(doc,'issueStart'))
     end=date.fromisoformat(read(doc,'issueEnd'))
     cursor,limit=backfill_window(today,end)
-    prior=doc
+    periods=[]
     while cursor<=limit:
         until=min(limit,cursor+timedelta(days=30))
-        items=list(europe(str(cursor),str(until)))
-        if not items:raise ValueError('Empty historical interval')
-        items.extend(arxiv(str(cursor),str(until)))
-        rows=[r for r in items if r['title'] and str(cursor)<=r['date']<=str(until)]
-        doc=refresh(doc,rows,start,end)
+        periods.append((str(cursor),str(until)))
         cursor=until+timedelta(days=1)
-    return update_citations(doc,today,prior)
+
+    def collect(period):
+        items=list(europe(*period))
+        if not items:raise ValueError('Empty historical interval')
+        return items
+
+    # Parallelize independent months. Score once so an early draft and a later
+    # journal record are resolved together before assigning a persistent ID.
+    rows=[]
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        for period,items in zip(periods,pool.map(collect,periods)):
+            rows.extend(r for r in items if r['title'] and period[0]<=r['date']<=period[1])
+    if not periods:return doc
+    rows.extend(r for r in arxiv(periods[0][0],periods[-1][1])
+                if r['title'] and periods[0][0]<=r['date']<=periods[-1][1])
+    return update_citations(refresh(doc,rows,start,end),today,doc)
 
 
 def audit(doc):

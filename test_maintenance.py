@@ -22,7 +22,8 @@ class MaintenanceTests(unittest.TestCase):
              patch.object(update,'update_citations',side_effect=lambda doc,*args:doc):
             result=update.backfill(doc,date(2026,12,15))
         self.assertEqual(doc,result)
-        self.assertEqual(refresh.call_count,3)
+        self.assertEqual(refresh.call_count,1)
+        self.assertEqual(len(refresh.call_args.args[1]),3)
         for call in refresh.call_args_list:
             self.assertEqual(str(call.args[2]),update.read(doc,'issueStart'))
             self.assertEqual(str(call.args[3]),update.read(doc,'issueEnd'))
@@ -62,3 +63,10 @@ class MaintenanceTests(unittest.TestCase):
         ranked=classics.rank([dict(new[0],doi=str(i)) for i in range(55)])
         self.assertEqual(sum(not p.get('retired') for p in ranked),50)
         self.assertEqual(len(ranked),55)
+
+    def test_interval_retry(self):
+        import sources
+        with patch('sources.epmc',side_effect=[OSError(),[1],[2]]) as feed:
+            self.assertEqual(sources.search_window('cell','2026-10-16','2026-11-15'),[1,2])
+            self.assertIn('[2026-10-16 TO 2026-10-31]',feed.call_args_list[1].args[0])
+            self.assertIn('[2026-11-01 TO 2026-11-15]',feed.call_args_list[2].args[0])
