@@ -155,18 +155,17 @@ function topicOf(p){
 }
 const themes=dirs;
 const themeOf=p=>p.dir;
-function topicOptions(base){
- const el=$('tag'), current=el.value, matching=base.filter(p=>subset(p,tab));
- el.replaceChildren(new Option('All topics',''));
- function group(label,values){
-   if(!values.length)return;
-   const g=document.createElement('optgroup');g.label=label;
-   for(const [name,value] of values)g.append(new Option(name,value));
-   el.append(g)
- }
- group('Subtopics',topics.flatMap((name,i)=>matching.some(p=>topicOf(p)===i)?[[name,'sub:'+i]]:[]));
- group('Tags',[...new Set(matching.flatMap(p=>p.tags))].sort().map(t=>[t,t]));
- el.value=current;if(el.selectedIndex<0)el.selectedIndex=0
+function topicOptions(matching){
+ const el=$('tag'), current=el.value;
+ const counts=topics.map(()=>0);
+ for(const p of matching)counts[topicOf(p)]++;
+ el.length=1;
+ topics.forEach((name,i)=>el.add(new Option(name+' ('+counts[i]+')',name)));
+ el.value=current;
+ if(el.selectedIndex<0)el.selectedIndex=0
+}
+function matchesTopic(p){
+ return !$('tag').value||topics[topicOf(p)]===$('tag').value
 }
 function citationDays(p){
  return Math.max(1,(Date.parse(p.citedOn)-Date.parse(p.date))/86400000)
@@ -344,13 +343,15 @@ $('foundation').hidden=view!==5&&!showSaved;
 $('regular').hidden=view===5||(showSaved&&!base.length);
 if(!$('foundation').hidden)renderClassics();
 if($('regular').hidden)return;
-topicOptions(base);
 let sort=$('sort').value;
 const words=$('q').value.toLowerCase().trim().split(/\s+/);
 const matching=base.filter(p=>(sort!=='liked'||state[p.i]?.liked)&&
- (!$('month').value||p.date.slice(0,7)===$('month').value)&&(!$('tag').value||$('tag').value==='sub:'+topicOf(p)||p.tags.includes($('tag').value))&&(words[0]===''||words.every(w=>[p.t,themes[themeOf(p)],topics[topicOf(p)],p.venue,p.name,p.url,...p.versions.flatMap(v=>[v.title,v.url,v.venue]),p.summary,p.why,...p.tags,state[p.i]?.note||''].join(' ').toLowerCase().includes(w))));
-updateSources(base,matching.filter(p=>subset(p,tab)));
-const sourcePapers=matching.filter(matchesSource);
+ (!$('month').value||p.date.slice(0,7)===$('month').value)&&(words[0]===''||words.every(w=>[p.t,themes[themeOf(p)],topics[topicOf(p)],p.venue,p.name,p.url,...p.versions.flatMap(v=>[v.title,v.url,v.venue]),p.summary,p.why,...p.tags,state[p.i]?.note||''].join(' ').toLowerCase().includes(w))));
+// Each menu counts matches for the other filters, ignoring its own selection.
+const inField=matching.filter(p=>subset(p,tab));
+updateSources(base,inField.filter(matchesTopic));
+topicOptions(inField.filter(matchesSource));
+const sourcePapers=matching.filter(matchesSource).filter(matchesTopic);
 $('tabs').innerHTML=['All papers',...themes].map((v,i)=>'<button data-tab="'+(i-1)+'" class="'+(tab===i-1?'on':'')+'">'+v+'<small>'+sourcePapers.filter(p=>subset(p,i-1)).length+'</small></button>').join('');
 let rows=sourcePapers.filter(p=>subset(p,tab));
 $('sort').title=sort==='velocity'?metrics[1][2]:sort==='personal'?'Based on your likes, then newest first':'Sort papers';
