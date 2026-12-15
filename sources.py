@@ -20,7 +20,7 @@ def keys(p):
 def request(url):
     for attempt in range(4):
         try:
-            req=urllib.request.Request(url,headers={'Accept-Encoding':'gzip','User-Agent':'SutraPavilion/1.0 (+https://github.com/liliw-w/sutra-pavilion)'})
+            req=urllib.request.Request(url,headers={'Accept-Encoding':'gzip','User-Agent':'Pavilion/1.0 (+https://github.com/liliw-w/pavilion)'})
             with urllib.request.urlopen(req,timeout=80) as r:
                 body=r.read()
             if not body:raise ValueError('Empty response')

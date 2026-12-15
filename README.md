@@ -1,6 +1,6 @@
 # Pavilion
 
-[Open the library](https://liliw-w.github.io/sutra-pavilion/) · [Refresh history](https://github.com/liliw-w/sutra-pavilion/actions/workflows/refresh.yml)
+[Open the library](https://liliw-w.github.io/pavilion/) · [Refresh history](https://github.com/liliw-w/pavilion/actions/workflows/refresh.yml)
 
 The static site in `docs/` covers Perturbation, Regulatory Genomics and Single-cell. Visitors can browse without an account. Guest bookmarks, likes and notes stay in this browser. Sign in with Google to sync them across devices using Cloud Firestore. Select **Merge browser records** in the account menu to move existing guest records to the displayed account. Multiple notes are combined on import. Wait for **Synced** before leaving. Offline edits are held in memory until reconnection. If two devices edit the same field, the last accepted change wins.
 
