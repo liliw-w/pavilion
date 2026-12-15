@@ -9,6 +9,7 @@ from priority import score, TOPICS, CUTOFF
 from versions import link_versions, is_preprint
 from journal_policy import policy, registry, key, CORE, FIELDS
 import hybrid
+import citations
 
 PAGE=Path('docs/index.html')
 GUIDE=json.loads(Path('guidance.json').read_text())
@@ -164,6 +165,22 @@ def journal_page(doc):
     template=Path('core-template.html').read_text().replace('<!--rows-->','\n'.join(body))
     return template.replace('<!--years-->',''.join('<option>'+y+'</option>' for y in years))
 
+def update_citations(doc, today, prior, counts=None):
+    names = ('papers', 'journals2025')
+    groups = [read(doc, name) for name in names]
+    previous = {citations.doi(p['url']):dict(citations=p['citations'], citedOn=p['citedOn'])
+                for name in names for p in read(prior, name)
+                if 'citations' in p and citations.doi(p['url'])}
+    if counts is None:
+        counts = citations.collect(groups[0] + groups[1])
+    if len(counts) < len(previous)*0.9:
+        print('::warning::Partial OpenAlex coverage. Keeping dated counts for missing works.')
+    for name, group in zip(names, groups):
+        citations.apply(group, counts, today, previous)
+        doc = put(doc, name, group)
+    return doc
+
+
 def weekly(doc,today,preview=False):
     start,end=issue(today)
     last=date.fromisoformat(read(doc,'issueEnd'))
@@ -179,7 +196,7 @@ def weekly(doc,today,preview=False):
     except Exception as error:
         print('::warning::arXiv unavailable, retry with the rolling overlap next week.',type(error).__name__)
     items=[r for r in items if r['title'] and str(since)<=r['date']<=str(end)]
-    return refresh(doc,items,start,end)
+    return update_citations(refresh(doc,items,start,end), today, doc)
 
 def validate(doc):
     a=read(doc,'papers')+read(doc,'journals2025')
@@ -187,6 +204,9 @@ def validate(doc):
     assert len({p['i'] for p in a})==len(a)
     assert read(doc,'semanticQueries')==hybrid.QUERIES
     for p in a:
+        if 'citations' in p:
+            assert type(p['citations']) is int and p['citations'] >= 0
+            date.fromisoformat(p['citedOn'])
         assert p['s']==hybrid.blend(p['kw'],p['sem'])
         assert p['priority']==max(p['s'])==p['s'][p['dir']]
         assert p['eligible']==(p['minimum'] is not None and p['priority']>p['minimum'])

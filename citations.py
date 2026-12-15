@@ -1,0 +1,68 @@
+"""Fetch cumulative OpenAlex citations for the displayed version of each paper."""
+from concurrent.futures import ThreadPoolExecutor
+import json
+import re
+import time
+from urllib.parse import unquote, urlencode
+from urllib.request import Request, urlopen
+
+
+def doi(url):
+    url = unquote(url).lower().split('#')[0]
+    if 'nature.com/articles/' in url:
+        return '10.1038/' + url.split('/articles/')[1].split('?')[0].removesuffix('.pdf')
+    if 'arxiv.org/abs/' in url:
+        return '10.48550/arxiv.' + re.sub(r'v\d+$', '', url.split('/abs/')[1].split('?')[0])
+    m = re.search(r'10\.\d{4,9}/[^?&\s]+', url)
+    if not m:
+        return None
+    value = m[0].rstrip('/')
+    if 'rxiv.org/content/' in url:
+        value = re.sub(r'v\d+(?:\.full|\.abstract|\.pdf)*$', '', value)
+    return value
+
+
+def fetch(ids):
+    args = urlencode({'filter':'doi:'+'|'.join(ids),'per_page':100,'select':'doi,cited_by_count'},safe='/:|')
+    url = 'https://api.openalex.org/works?' + args
+    for attempt in range(4):
+        try:
+            with urlopen(Request(url,headers={'User-Agent':'Pavilion/1.0 (+https://github.com/liliw-w/pavilion)'}),timeout=35) as res:
+                rows = json.load(res)['results']
+            result = {}
+            for row in rows:
+                k = doi(row['doi'] or '')
+                n = row['cited_by_count']
+                if k in ids and type(n) is int and n >= 0:
+                    result[k] = max(n,result.get(k,0))
+            return result
+        except Exception as exc:
+            if attempt == 3:
+                print('::warning::OpenAlex batch unavailable',str(exc)[:80],flush=True)
+                return {}
+            time.sleep(3*2**attempt)
+
+
+def collect(papers):
+    ids = sorted({doi(p['url']) for p in papers} - {None})
+    batches = [ids[i:i+45] for i in range(0,len(ids),45)]
+    counts = {}
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        for i, result in enumerate(pool.map(fetch,batches),1):
+            counts.update(result)
+            if i%10==0 or i==len(batches):
+                print('OpenAlex',i,'/',len(batches),'matched',len(counts),'of',len(ids),flush=True)
+    return counts
+
+
+def apply(papers, counts, today, previous):
+    """Carry a missed lookup forward only for the same version."""
+    for p in papers:
+        identifier = doi(p['url'])
+        if identifier in counts:
+            p.update(citations=counts[identifier], citedOn=str(today))
+        elif identifier in previous:
+            p.update(previous[identifier])
+        else:
+            p.pop('citations', None)
+            p.pop('citedOn', None)

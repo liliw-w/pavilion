@@ -22,3 +22,9 @@ Weekly ranking averages keyword relevance and the calibrated SPECTER2 percentile
 In **Actions → Refresh library → Run workflow**, select **test** to preview both jobs without committing. Choose **weekly** or **annual** to rebuild and publish. An earlier issue cannot overwrite a newer one. The workflow checks file hashes for the document encoder, validates data and commits generated pages before calling **Publish Pages**. To redeploy the current files without refreshing, run **Publish Pages** directly.
 
 Run `python3 update.py check` from the repository root for offline validation. The refresh workflow contains the Python environment and dependency versions. Keep the public repository free of credentials and private reading history.
+
+## Citation sorting
+
+Select **Citations ↓** to order the filtered library by cumulative OpenAlex citations. In an annual archive, **All years** includes every eligible year and the current issue. Use a field tab to narrow the ranking. Ties use relevance, then publication date and title. The default For you ranking is unchanged.
+
+The weekly build matches the displayed version by DOI, including arXiv DOIs. It never sums counts across versions. A missing match retains the last dated count for that DOI if available. Otherwise the paper sorts below zero-citation papers. The date shown is the lookup date. OpenAlex indexing may lag publication. Foundations keeps its separate annual Europe PMC ranking.
