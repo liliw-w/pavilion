@@ -10,6 +10,7 @@ from versions import link_versions, is_preprint
 from journal_policy import policy, registry, key, CORE, FIELDS
 import hybrid
 import citations
+import classics, integrity, embeddings
 
 PAGE=Path('docs/index.html')
 GUIDE=json.loads(Path('guidance.json').read_text())
@@ -29,29 +30,25 @@ def annual(doc,today):
     for i in range(0,len(papers),12):
         ids=[p['pmid'] for p in papers[i:i+12]]
         query='SRC:MED AND ('+' OR '.join('EXT_ID:'+v for v in ids)+')'
-        for p in epmc(query,30):found[p['pmid']]=p
+        for rec in epmc(query,30):found[rec['pmid']]=rec
         time.sleep(.5)
     for p in papers:
         q=found[p['pmid']]
-        assert p['doi'].casefold()==q['doi'].casefold(),p['name']
-        links=q.get('commentCorrectionList',{}).get('commentCorrection',[])
-        if q.get('isRetracted')=='Y' or any('retraction in' in c.get('type','').lower() for c in links):
-            raise ValueError('Review retraction for '+p['name'])
-        for c in links:
+        if p['doi'].casefold()!=q['doi'].casefold():raise ValueError(p['name'])
+        notice=integrity.status(q)
+        if notice:integrity.apply([p],{p['doi'].lower():notice})
+        for c in q.get('commentCorrectionList',{}).get('commentCorrection',[]):
             if c.get('type')=='Erratum in':
                 correction=c.get('id',p['pmid'])
                 if correction.isdigit():p['notice']='https://pubmed.ncbi.nlm.nih.gov/'+correction+'/'
         p['cites']=int(q['citedByCount'])
-        p['score']=sum(n*w for n,w in zip(p['dims'],(3,3,4)))
-    papers.sort(key=lambda p:(-p['score'],-p['cites'],p['doi']))
-    counts=Counter()
-    for i,p in enumerate(papers,1):
-        counts[p['dir']]+=1
-        p.update({'rank':counts[p['dir']],'global':i})
-    assert max(counts.values())<=50
-    doc=put(put(doc,'foundations',papers),'edition',today.year)
-    print('Verified and ranked',len(papers),'publications')
-    return doc
+        if not p.get('automatic'):p['score']=sum(n*w for n,w in zip(p['dims'],(3,3,4)))
+    pool=read(doc,'papers')+read(doc,'pastPapers')
+    additions=classics.discover(pool,papers,today,epmc)
+    papers=classics.combine(papers,additions)
+    print('Verified and ranked',len(papers),'publications, including',len(additions),'new candidates')
+    return put(put(doc,'foundations',papers),'edition',today.year)
+
 
 def issue(today):
     # Most recent completed Monday-Sunday window.
@@ -82,6 +79,11 @@ def group_versions(existing,incoming):
 
 def refresh(doc,items,start,end):
     papers=read(doc,'papers')
+    # Evaluate notices even for rows whose original screening score is reused.
+    notices={integrity.identifier(r):r.get('alert') or integrity.status(r) for r in items
+             if (r.get('alert') or integrity.status(r)) and integrity.identifier(r)}
+    integrity.apply(papers,notices)
+    items=[r for r in items if (r.get('alert') or integrity.status(r)) not in ('Withdrawn','Retracted')]
     old=[dict(old=p,date=p['date'],title=p['t'],source=p['venue'],url=p['url'],
               id='PPR:' if p['preprint'] else '',summary=p['summary']) for p in papers]
     next_id=1+max(i for p in papers for i in [p['i'],*p['merged']])
@@ -135,11 +137,16 @@ def refresh(doc,items,start,end):
                 t=row['title'],date=day,url=row['url'],venue=row['source'],name='Summary',s=s,tags=[topic],
                 summary=summary or 'No indexed abstract available.',why=GUIDE[TOPICS.index(topic)],dir=d,
                 subtopic=topic,issue=end.isoformat(),eligible=eligible))
+    # Preserve alerts when a previously title-only record is enriched.
+    for p in papers:
+        if p.get('alert') and integrity.identifier(p):
+            notices.setdefault(integrity.identifier(p),p['alert'])
+    integrity.apply(done,notices)
     new_ids=[i for p in done for i in [p['i'],*p['merged']]]
     assert len(set(new_ids))==len(new_ids)
     assert {p['i'] for p in papers}<=set(new_ids)
     doc=put(put(put(doc,'papers',done),'issueStart',str(start)),'issueEnd',str(end))
-    print('Window',start,end,'screened',len(items),'encoded',len(pending),'weekly',sum(p['eligible'] and str(start)<=p['date']<=str(end) for p in done))
+    print('Window',start,end,'screened',len(items),'encoded',len(pending),'weekly',sum(p['eligible'] and not p.get('blocked') and str(start)<=p['date']<=str(end) for p in done))
     return set_core_ids(doc)
 
 def set_core_ids(doc):
@@ -161,7 +168,7 @@ def journal_page(doc):
     all_rows=read(doc,'papers')+read(doc,'pastPapers')
     years=sorted({p['date'][:4] for p in all_rows},reverse=True)
     for p in all_rows:
-        if p['preprint'] or not p['eligible']:continue
+        if p['preprint'] or not p['eligible'] or p.get('blocked'):continue
         counts[names[key(p['venue'])]['Journal'],FIELDS[p['dir']],p['date'][:4]]+=1
     body=[]
     for r in rows:
@@ -185,9 +192,11 @@ def update_citations(doc, today, prior, counts=None, foundation_records=None):
         print('::warning::Partial OpenAlex coverage. Keeping dated counts for missing works.')
     for name, group in zip(names, groups):
         citations.apply(group, counts, today, previous)
+        citations.snapshots(group,read(prior,name))
         doc = put(doc, name, group)
     classics = read(doc, 'foundations')
     citations.refresh_foundations(classics, today, foundation_records)
+    citations.snapshots(classics,read(prior,'foundations'))
     return put(doc, 'foundations', classics)
 
 
@@ -207,6 +216,41 @@ def weekly(doc,today,preview=False):
         print('::warning::arXiv unavailable, retry with the rolling overlap next week.',type(error).__name__)
     items=[r for r in items if r['title'] and str(since)<=r['date']<=str(end)]
     return update_citations(refresh(doc,items,start,end), today, doc)
+
+def backfill_window(today,issue_end):
+    # Scan to the most recent completed issue. Never advance the weekly issue here.
+    first=date(today.year-1,1,1) if today.month==1 else issue_end-timedelta(days=89)
+    return max(date(2026,1,1),first),issue_end
+
+
+def backfill(doc,today):
+    start=date.fromisoformat(read(doc,'issueStart'))
+    end=date.fromisoformat(read(doc,'issueEnd'))
+    cursor,limit=backfill_window(today,end)
+    prior=doc
+    while cursor<=limit:
+        until=min(limit,cursor+timedelta(days=30))
+        items=list(europe(str(cursor),str(until)))
+        if not items:raise ValueError('Empty historical interval')
+        items.extend(arxiv(str(cursor),str(until)))
+        rows=[r for r in items if r['title'] and str(cursor)<=r['date']<=str(until)]
+        doc=refresh(doc,rows,start,end)
+        cursor=until+timedelta(days=1)
+    return update_citations(doc,today,prior)
+
+
+def audit(doc):
+    groups={name:read(doc,name) for name in ('papers','pastPapers','foundations')}
+    rows=sum(groups.values(),[])
+    found=integrity.openalex(rows)
+    extra=integrity.audit(rows)
+    found.update({k:v for k,v in extra.items() if v and not found.get(k)})
+    for name,group in groups.items():
+        integrity.apply(group,found)
+        if name=='foundations':group=classics.rank(group)
+        doc=put(doc,name,group)
+    return doc
+
 
 def validate(doc):
     start = date.fromisoformat(read(doc, 'issueStart'))
@@ -235,14 +279,17 @@ def validate(doc):
 
 if __name__=='__main__':
     ap=argparse.ArgumentParser()
-    ap.add_argument('mode',choices=['weekly','annual','check'])
+    ap.add_argument('mode',choices=['weekly','annual','backfill','audit','check'])
     ap.add_argument('--preview',action='store_true')
     args=ap.parse_args()
     today=datetime.now(ZoneInfo('America/New_York')).date()
     doc=PAGE.read_text()
     if args.mode=='weekly':doc=weekly(doc,today,args.preview)
     if args.mode=='annual':doc=annual(doc,today)
+    if args.mode=='audit':doc=audit(doc)
+    if args.mode=='backfill':doc=backfill(doc,today)
     validate(doc)
     if args.mode!='check' and not args.preview:
-        if args.mode=='weekly':Path('docs/core-journals.html').write_text(journal_page(doc))
+        doc=embeddings.build(doc)
+        Path('docs/core-journals.html').write_text(journal_page(doc))
         PAGE.write_text(doc)

@@ -7,6 +7,7 @@ import re
 from zoneinfo import ZoneInfo
 
 import citations
+import embeddings
 import hybrid
 import update
 from archive_fetch import CACHE, fetch_year, jobs
@@ -108,8 +109,9 @@ if __name__=='__main__':
     rows = select(year, load_year(year,CACHE/f'journals-{year}'))
     counts = citations.collect(rows)
     citations.apply(rows, counts, datetime.now(ZoneInfo('America/New_York')).date(), {})
+    citations.snapshots(rows,[])
     page=append_year(update.PAGE.read_text(),year,rows)
     update.validate(page)
     report=update.journal_page(page)
-    update.PAGE.write_text(page)
+    update.PAGE.write_text(embeddings.build(page))
     update.Path('docs/core-journals.html').write_text(report)

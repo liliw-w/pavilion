@@ -43,18 +43,19 @@ def epmc(query,size=250):
         cursor=mark
         time.sleep(.5)
 
-def europe(start,end):
+def europe(start,end,queries=queries):
+    from integrity import status
     seen=set()
     for name,query in queries.items():
         for p in epmc(f'({query}) AND FIRST_PDATE:[{start} TO {end}] AND (SRC:MED OR SRC:PPR OR SRC:PMC)'):
             identifier=p['source']+':'+p['id']
             if identifier in seen:continue
             seen.add(identifier)
-            if any('retract' in t.lower() or t.lower() in ('correction','published erratum') for t in p.get('pubTypeList',{}).get('pubType',[])):continue
+            if any(t.lower() in ('retraction of publication','correction','published erratum','expression of concern') for t in p.get('pubTypeList',{}).get('pubType',[])):continue
             doi=p.get('doi','')
             source=p.get('journalInfo',{}).get('journal',{}).get('title') or p.get('bookOrReportDetails',{}).get('publisher') or ('Preprint' if p['source']=='PPR' else 'Europe PMC')
             url='https://doi.org/'+doi if doi else 'https://europepmc.org/article/'+p['source']+'/'+p['id']
-            yield dict(id=identifier,title=clean(p.get('title')),source=clean(source),date=p.get('firstPublicationDate',''),doi=doi,url=url,summary=clean(p.get('abstractText')))
+            yield dict(id=identifier,alert=status(p),title=clean(p.get('title')),source=clean(source),date=p.get('firstPublicationDate',''),doi=doi,url=url,summary=clean(p.get('abstractText')))
         print(name,len(seen),flush=True)
 
 def arxiv(start,end):
@@ -68,7 +69,9 @@ def arxiv(start,end):
         for p in rows:
             link=p.findtext('{*}id').replace('http://','https://')
             if not link.startswith('https://arxiv.org/abs/'):raise ValueError('Invalid arXiv record')
-            yield dict(title=clean(p.findtext('{*}title')),summary=clean(p.findtext('{*}summary')),url=link,source='arXiv',date=p.findtext('{*}published')[:10])
+            comment=p.findtext('{*}comment') or ''
+            withdrawn=re.search(r'\b(?:this (?:paper|article|manuscript|preprint) (?:has been |is |was )?withdrawn|withdrawn by (?:the )?authors?)\b',comment,re.I)
+            yield dict(alert='Withdrawn' if withdrawn else None,title=clean(p.findtext('{*}title')),summary=clean(p.findtext('{*}summary')),url=link,source='arXiv',date=p.findtext('{*}published')[:10])
         count+=len(rows)
         if count>=total:return
         if not rows:raise ValueError('arXiv pagination stopped')

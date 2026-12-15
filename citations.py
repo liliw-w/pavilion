@@ -87,3 +87,20 @@ def refresh_foundations(papers, today, records=None):
         paper.update(date=published, citations=n, citedOn=str(today))
     if len(records) < len(set(ids)):
         print('::warning::Some Foundations lookups were unavailable. Retaining previous metrics.')
+
+
+def snapshots(rows, previous):
+    """A dated observation follows the exact DOI, not the UI id of a merged draft."""
+    from datetime import date
+    def identity(p):
+        return doi(p.get('url') or p['doi'])
+    prior={identity(p):p for p in previous if identity(p)}
+    for p in rows:
+        old=prior.get(identity(p),{})
+        points=dict(old.get('history',[]))
+        for item in (old,p):
+            if type(item.get('citations')) is int and item.get('citedOn'):
+                day=(date.fromisoformat(item['citedOn'])-date(1970,1,1)).days
+                points[day]=item['citations']
+        if points:
+            p['history']=[[k,n] for k,n in sorted(points.items()) if k>=max(points)-98]

@@ -30,8 +30,9 @@ class LibraryTest(unittest.TestCase):
             ranks = app.read(annual, 'foundations')
             self.assertEqual([p['global'] for p in ranks], list(range(1, len(records)+1)))
             records[0]['isRetracted'] = 'Y'
-            with self.assertRaises(ValueError):
-                app.annual(doc, date(2027, 12, 14))
+            reviewed=app.read(app.annual(doc,date(2027,12,14)),'foundations')
+            blocked=next(p for p in reviewed if p['doi']==records[0]['doi'])
+            self.assertTrue(blocked['blocked'] and blocked['retired'])
 
     def test_duplicate(self):
         shared = dict(title='Mapping gene expression across different cell types', summary='')
