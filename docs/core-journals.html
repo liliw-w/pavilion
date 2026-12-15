@@ -5,43 +5,43 @@ body{max-width:1120px;margin:32px auto;padding:0 4vw;font:15px/1.55 system-ui;co
 </style>
 <header>Pavilion</header><h1>Core journals</h1>
 <p>Counts show recommended papers in each journal’s core fields. A zero means the journal is included but no paper qualified for that period. A dash marks a field outside the list.</p>
-<nav><select id="field" aria-label="Field"><option>All fields</option><option>Perturbation</option><option>Regulatory Genomics</option><option>Single-cell</option></select><select id="year" aria-label="Year"><option>All years</option><option>2026</option><option>2025</option><option>2024</option></select><input id="find" type="search" placeholder="Search journals or research focus" aria-label="Search journals or research focus"></nav>
+<nav><select id="field" aria-label="Field"><option>All fields</option><option>Perturbation</option><option>Regulatory Genomics</option><option>Single-cell</option></select><select id="year" aria-label="Year"><option>All years</option><option>2026</option><option>2025</option><option>2024</option><option>2023</option><option>2022</option><option>2021</option><option>2020</option></select><input id="find" type="search" placeholder="Search journals or research focus" aria-label="Search journals or research focus"></nav>
 <section><table><thead><tr><th>Journal</th><th>Perturbation</th><th>Regulatory Genomics</th><th>Single-cell</th><th>Research focus</th></tr><tr id="totals"></tr></thead>
-<tbody><tr><th>Nature</th><td data-values="3,1,1">5</td><td data-values="22,5,6">33</td><td data-values="2,1,2">5</td><td>Genetic screens and mechanistic studies across scales</td></tr>
-<tr><th>Science</th><td data-values="1,0,0">1</td><td data-values="3,1,2">6</td><td data-values="0,0,1">1</td><td>Large-scale functional genomics and cell atlases</td></tr>
-<tr><th>Cell</th><td data-values="6,3,2">11</td><td data-values="9,5,4">18</td><td data-values="0,4,2">6</td><td>Cell programs and genome-scale perturbation studies</td></tr>
-<tr><th>Nature Communications</th><td data-values="6,5,3">14</td><td data-values="65,50,52">167</td><td data-values="58,50,53">161</td><td>Functional genomics and computational methods</td></tr>
-<tr><th>Science Advances</th><td data-values="2,0,0">2</td><td data-values="12,6,8">26</td><td data-values="5,4,0">9</td><td>Experimental and computational genomics</td></tr>
-<tr><th>Nature Methods</th><td data-values="1,3,2">6</td><td data-values="6,4,2">12</td><td data-values="14,24,25">63</td><td>Assay design and benchmarking of analysis methods</td></tr>
-<tr><th>Nature Biotechnology</th><td data-values="4,1,3">8</td><td data-values="2,2,3">7</td><td data-values="7,6,7">20</td><td>Genome editing technologies and multimodal assays</td></tr>
-<tr><th>Nature Genetics</th><td data-values="3,2,1">6</td><td data-values="28,20,17">65</td><td data-values="7,4,3">14</td><td>Genetic effects across cell states and functional validation</td></tr>
-<tr><th>Cell Genomics</th><td data-values="2,2,1">5</td><td data-values="7,24,12">43</td><td data-values="7,7,4">18</td><td>Variant interpretation and single-cell perturbation screens</td></tr>
-<tr><th>Genome Biology</th><td data-values="1,1,1">3</td><td data-values="22,14,18">54</td><td data-values="28,42,33">103</td><td>Statistical genomics and single-cell methods</td></tr>
-<tr><th>Genome Research</th><td data-values="2,0,0">2</td><td data-values="15,13,12">40</td><td data-values="24,17,6">47</td><td>Regulatory maps and genome-wide assays</td></tr>
-<tr><th>Nucleic Acids Research</th><td data-values="8,2,0">10</td><td data-values="36,20,16">72</td><td data-values="16,20,7">43</td><td>Regulatory mechanisms and genomics tools</td></tr>
-<tr><th>Bioinformatics</th><td data-values="10,3,6">19</td><td data-values="24,19,14">57</td><td data-values="103,46,48">197</td><td>Statistical methods and reproducible software</td></tr>
-<tr><th>Briefings in Bioinformatics</th><td data-values="6,4,2">12</td><td data-values="19,21,22">62</td><td data-values="69,58,78">205</td><td>Computational methods and comparative benchmarks</td></tr>
-<tr><th>PLOS Computational Biology</th><td data-values="3,1,0">4</td><td data-values="6,3,7">16</td><td data-values="32,28,18">78</td><td>Quantitative models of biological systems</td></tr>
-<tr><th>Nature Computational Science</th><td data-values="0,3,1">4</td><td data-values="1,1,2">4</td><td data-values="9,4,4">17</td><td>Computational modeling and prediction</td></tr>
-<tr><th>Cell Systems</th><td data-values="0,4,1">5</td><td data-values="2,2,3">7</td><td data-values="7,5,3">15</td><td>Perturbation response and gene network dynamics</td></tr>
-<tr><th>Molecular Systems Biology</th><td data-values="0,2,0">2</td><td data-values="2,5,2">9</td><td data-values="7,1,2">10</td><td>Causal network models and quantitative cellular responses</td></tr>
-<tr><th>Cell Reports Methods</th><td data-values="2,1,0">3</td><td data-values="2,3,0">5</td><td data-values="15,8,11">34</td><td>Screen design and analysis workflows</td></tr>
-<tr><th>Biostatistics</th><td data-values="0,0,1">1</td><td data-values="1,1,0">2</td><td data-values="1,1,0">2</td><td>Effect estimation and uncertainty quantification</td></tr>
-<tr><th>Biometrics</th><td data-values="0,0,0">0</td><td data-values="2,0,1">3</td><td data-values="2,3,0">5</td><td>Hierarchical models and heterogeneous effects</td></tr>
-<tr><th>Journal of the American Statistical Association</th><td data-values="0,1,0">1</td><td data-values="1,0,0">1</td><td data-values="1,0,1">2</td><td>Causal inference and high-dimensional statistics</td></tr>
-<tr><th>Journal of the Royal Statistical Society Series B</th><td data-values="0,0,0">0</td><td data-values="0,0,0">0</td><td data-values="0,0,0">0</td><td>Statistical inference and multiple testing</td></tr>
-<tr><th>Nature Cell Biology</th><td data-values="1,2,0">3</td><td>—</td><td data-values="4,1,1">6</td><td>Functional screens and cell-state transitions</td></tr>
-<tr><th>Nature Machine Intelligence</th><td data-values="0,0,0">0</td><td>—</td><td data-values="0,1,0">1</td><td>Virtual cells and representation learning</td></tr>
-<tr><th>Nature Immunology</th><td data-values="0,0,0">0</td><td data-values="0,0,2">2</td><td>—</td><td>Stimulation-specific effects in immune cells</td></tr>
-<tr><th>American Journal of Human Genetics</th><td>—</td><td data-values="11,15,17">43</td><td>—</td><td>Molecular QTLs and variant-to-gene mapping</td></tr>
-<tr><th>PLOS Genetics</th><td>—</td><td data-values="12,12,9">33</td><td>—</td><td>Functional variants and context-specific genetic effects</td></tr>
-<tr><th>Genetics</th><td>—</td><td data-values="10,3,1">14</td><td>—</td><td>Quantitative genetics and genetic interactions</td></tr>
-<tr><th>Genes &amp; Development</th><td>—</td><td data-values="0,3,1">4</td><td>—</td><td>Enhancer mechanisms and transcriptional regulation</td></tr>
-<tr><th>Nature Reviews Genetics</th><td>—</td><td data-values="2,3,2">7</td><td>—</td><td>Synthesis of regulatory and statistical genetics</td></tr>
-<tr><th>NAR Genomics and Bioinformatics</th><td>—</td><td data-values="5,8,5">18</td><td data-values="7,15,11">33</td><td>Regulatory inference and single-cell tools</td></tr>
-<tr><th>Bioinformatics Advances</th><td>—</td><td data-values="8,3,7">18</td><td data-values="23,9,8">40</td><td>Computational tools and benchmarks</td></tr>
-<tr><th>Genome Medicine</th><td>—</td><td data-values="5,3,1">9</td><td data-values="11,6,2">19</td><td>Human molecular traits and disease-associated cell states</td></tr>
-<tr><th>BMC Biology</th><td>—</td><td>—</td><td data-values="5,5,2">12</td><td>Single-cell annotation and spatial analysis methods</td></tr></tbody></table></section>
+<tbody><tr><th>Nature</th><td data-values="3,1,1,3,0,0,0">8</td><td data-values="22,5,6,4,6,3,5">51</td><td data-values="2,1,2,2,2,0,0">9</td><td>Genetic screens and mechanistic studies across scales</td></tr>
+<tr><th>Science</th><td data-values="1,0,0,1,0,0,1">3</td><td data-values="3,1,2,2,4,1,3">16</td><td data-values="0,0,1,1,0,0,0">2</td><td>Large-scale functional genomics and cell atlases</td></tr>
+<tr><th>Cell</th><td data-values="6,3,2,0,2,1,0">14</td><td data-values="9,5,4,2,2,4,2">28</td><td data-values="0,4,2,1,0,2,0">9</td><td>Cell programs and genome-scale perturbation studies</td></tr>
+<tr><th>Nature Communications</th><td data-values="6,5,3,2,2,6,0">24</td><td data-values="65,50,52,27,31,36,29">290</td><td data-values="58,50,53,38,32,27,18">276</td><td>Functional genomics and computational methods</td></tr>
+<tr><th>Science Advances</th><td data-values="2,0,0,0,0,1,0">3</td><td data-values="12,6,8,4,3,2,1">36</td><td data-values="5,4,0,3,3,2,2">19</td><td>Experimental and computational genomics</td></tr>
+<tr><th>Nature Methods</th><td data-values="1,3,2,4,1,0,1">12</td><td data-values="6,4,2,5,1,4,5">27</td><td data-values="14,24,25,10,9,6,4">92</td><td>Assay design and benchmarking of analysis methods</td></tr>
+<tr><th>Nature Biotechnology</th><td data-values="4,1,3,2,1,2,1">14</td><td data-values="2,2,3,1,2,1,0">11</td><td data-values="7,6,7,8,6,11,4">49</td><td>Genome editing technologies and multimodal assays</td></tr>
+<tr><th>Nature Genetics</th><td data-values="3,2,1,1,0,0,0">7</td><td data-values="28,20,17,15,19,13,9">121</td><td data-values="7,4,3,2,3,2,0">21</td><td>Genetic effects across cell states and functional validation</td></tr>
+<tr><th>Cell Genomics</th><td data-values="2,2,1,0,0,0,0">5</td><td data-values="7,24,12,7,7,0,0">57</td><td data-values="7,7,4,0,2,0,0">20</td><td>Variant interpretation and single-cell perturbation screens</td></tr>
+<tr><th>Genome Biology</th><td data-values="1,1,1,1,0,1,1">6</td><td data-values="22,14,18,19,12,17,13">115</td><td data-values="28,42,33,17,25,14,17">176</td><td>Statistical genomics and single-cell methods</td></tr>
+<tr><th>Genome Research</th><td data-values="2,0,0,0,0,0,1">3</td><td data-values="15,13,12,12,10,14,9">85</td><td data-values="24,17,6,3,4,12,1">67</td><td>Regulatory maps and genome-wide assays</td></tr>
+<tr><th>Nucleic Acids Research</th><td data-values="8,2,0,2,0,1,1">14</td><td data-values="36,20,16,16,20,23,22">153</td><td data-values="16,20,7,6,20,11,8">88</td><td>Regulatory mechanisms and genomics tools</td></tr>
+<tr><th>Bioinformatics</th><td data-values="10,3,6,0,0,1,1">21</td><td data-values="24,19,14,18,17,26,25">143</td><td data-values="103,46,48,42,47,33,28">347</td><td>Statistical methods and reproducible software</td></tr>
+<tr><th>Briefings in Bioinformatics</th><td data-values="6,4,2,3,1,0,0">16</td><td data-values="19,21,22,18,12,14,3">109</td><td data-values="69,58,78,61,41,27,2">336</td><td>Computational methods and comparative benchmarks</td></tr>
+<tr><th>PLOS Computational Biology</th><td data-values="3,1,0,0,2,1,1">8</td><td data-values="6,3,7,13,9,5,8">51</td><td data-values="32,28,18,7,16,14,7">122</td><td>Quantitative models of biological systems</td></tr>
+<tr><th>Nature Computational Science</th><td data-values="0,3,1,0,0,0,0">4</td><td data-values="1,1,2,2,0,3,0">9</td><td data-values="9,4,4,1,3,2,0">23</td><td>Computational modeling and prediction</td></tr>
+<tr><th>Cell Systems</th><td data-values="0,4,1,0,0,0,0">5</td><td data-values="2,2,3,3,1,1,3">15</td><td data-values="7,5,3,2,0,4,4">25</td><td>Perturbation response and gene network dynamics</td></tr>
+<tr><th>Molecular Systems Biology</th><td data-values="0,2,0,2,0,0,1">5</td><td data-values="2,5,2,1,1,2,2">15</td><td data-values="7,1,2,1,0,3,1">15</td><td>Causal network models and quantitative cellular responses</td></tr>
+<tr><th>Cell Reports Methods</th><td data-values="2,1,0,0,0,0,0">3</td><td data-values="2,3,0,2,1,0,0">8</td><td data-values="15,8,11,10,3,5,0">52</td><td>Screen design and analysis workflows</td></tr>
+<tr><th>Biostatistics</th><td data-values="0,0,1,0,0,0,0">1</td><td data-values="1,1,0,0,0,2,0">4</td><td data-values="1,1,0,1,2,0,0">5</td><td>Effect estimation and uncertainty quantification</td></tr>
+<tr><th>Biometrics</th><td data-values="0,0,0,0,0,0,0">0</td><td data-values="2,0,1,1,1,0,0">5</td><td data-values="2,3,0,0,2,0,0">7</td><td>Hierarchical models and heterogeneous effects</td></tr>
+<tr><th>Journal of the American Statistical Association</th><td data-values="0,1,0,0,0,0,0">1</td><td data-values="1,0,0,1,0,0,0">2</td><td data-values="1,0,1,0,1,1,0">4</td><td>Causal inference and high-dimensional statistics</td></tr>
+<tr><th>Journal of the Royal Statistical Society Series B</th><td data-values="0,0,0,0,0,0,0">0</td><td data-values="0,0,0,0,0,0,0">0</td><td data-values="0,0,0,0,0,0,0">0</td><td>Statistical inference and multiple testing</td></tr>
+<tr><th>Nature Cell Biology</th><td data-values="1,2,0,1,0,0,1">5</td><td>—</td><td data-values="4,1,1,0,0,0,0">6</td><td>Functional screens and cell-state transitions</td></tr>
+<tr><th>Nature Machine Intelligence</th><td data-values="0,0,0,0,0,0,0">0</td><td>—</td><td data-values="0,1,0,1,1,1,1">5</td><td>Virtual cells and representation learning</td></tr>
+<tr><th>Nature Immunology</th><td data-values="0,0,0,0,0,0,0">0</td><td data-values="0,0,2,1,0,0,0">3</td><td>—</td><td>Stimulation-specific effects in immune cells</td></tr>
+<tr><th>American Journal of Human Genetics</th><td>—</td><td data-values="11,15,17,6,7,9,12">77</td><td>—</td><td>Molecular QTLs and variant-to-gene mapping</td></tr>
+<tr><th>PLOS Genetics</th><td>—</td><td data-values="12,12,9,8,9,11,15">76</td><td>—</td><td>Functional variants and context-specific genetic effects</td></tr>
+<tr><th>Genetics</th><td>—</td><td data-values="10,3,1,5,4,2,3">28</td><td>—</td><td>Quantitative genetics and genetic interactions</td></tr>
+<tr><th>Genes &amp; Development</th><td>—</td><td data-values="0,3,1,0,0,3,1">8</td><td>—</td><td>Enhancer mechanisms and transcriptional regulation</td></tr>
+<tr><th>Nature Reviews Genetics</th><td>—</td><td data-values="2,3,2,2,2,1,3">15</td><td>—</td><td>Synthesis of regulatory and statistical genetics</td></tr>
+<tr><th>NAR Genomics and Bioinformatics</th><td>—</td><td data-values="5,8,5,5,5,1,2">31</td><td data-values="7,15,11,5,6,8,7">59</td><td>Regulatory inference and single-cell tools</td></tr>
+<tr><th>Bioinformatics Advances</th><td>—</td><td data-values="8,3,7,5,1,0,0">24</td><td data-values="23,9,8,7,4,0,0">51</td><td>Computational tools and benchmarks</td></tr>
+<tr><th>Genome Medicine</th><td>—</td><td data-values="5,3,1,2,6,5,1">23</td><td data-values="11,6,2,2,3,1,1">26</td><td>Human molecular traits and disease-associated cell states</td></tr>
+<tr><th>BMC Biology</th><td>—</td><td>—</td><td data-values="5,5,2,2,0,2,0">16</td><td>Single-cell annotation and spatial analysis methods</td></tr></tbody></table></section>
 <p><a href="index.html">Open the paper library</a> · <a href="core-journals.csv" download>Download list</a></p>
 <script>
 const get=id=>document.getElementById(id);

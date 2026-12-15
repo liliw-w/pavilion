@@ -1,16 +1,23 @@
 """Collect dated, publicly indexed metadata. Cache each completed Europe PMC query."""
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from datetime import date, timedelta
 import urllib.parse, urllib.request, json, time, gzip
 from queries import queries
 CACHE=Path(__file__).resolve().parent/'experiment/cache'
 def retrieve(job):
     name,start,end=job
-    q='('+queries[name]+') AND FIRST_PDATE:['+start+' TO '+end+'] AND (SRC:MED OR SRC:PMC) AND NOT PUB_TYPE:"Preprint"'
     base=CACHE/('journals-'+start[:4])
     base.mkdir(parents=True,exist_ok=True)
     path=base/(start+'-'+name+'.json')
     if path.exists():return
+    data=search_interval(name,start,end)
+    tmp=path.with_suffix('.tmp')
+    tmp.write_text(json.dumps(data,ensure_ascii=False))
+    tmp.replace(path)
+
+def search_interval(name,start,end):
+    q='('+queries[name]+') AND FIRST_PDATE:['+start+' TO '+end+'] AND (SRC:MED OR SRC:PMC) AND NOT PUB_TYPE:"Preprint"'
     cursor='*';rows=[];size=400
     while True:
         for n in range(6):
@@ -33,12 +40,22 @@ def retrieve(job):
             rows.append(dict(types=p.get('pubTypeList',{}).get('pubType',[]),issn=p.get('journalInfo',{}).get('journal',{}).get('issn',''),journal=p.get('journalInfo',{}).get('journal',{}).get('title',''),id=p['source']+':'+p['id'],title=p.get('title',''),published=p.get('firstPublicationDate',''),source=source,doi=doi,url='https://doi.org/'+doi if doi else 'https://europepmc.org/article/'+p['source']+'/'+p['id'],summary=p.get('abstractText','')))
         print(start,name,len(rows),hits,flush=True)
         if len(rows)>=hits:break
-        if not page or not d.get('nextCursorMark') or d['nextCursorMark']==cursor:raise ValueError(name)
+        if not page or not d.get('nextCursorMark') or d['nextCursorMark']==cursor:break
         cursor=d['nextCursorMark']
         time.sleep(.35)
     rows=list({p['id']:p for p in rows}.values())
-    assert len(rows)==hits,(name,len(rows),hits)
-    path.write_text(json.dumps(dict(query=q,hits=hits,articles=rows),ensure_ascii=False))
+    # A cursor can skip or repeat records. Retry disjoint date ranges and
+    # require the union of their IDs to match the original hit count.
+    if len(rows)!=hits and start<end:
+        first,last=date.fromisoformat(start),date.fromisoformat(end)
+        middle=first+timedelta(days=(last-first).days//2)
+        print('Rechecking',name,start,end,len(rows),hits,flush=True)
+        left=search_interval(name,start,str(middle))
+        right=search_interval(name,str(middle+timedelta(days=1)),end)
+        rows=list({p['id']:p for p in left['articles']+right['articles']}.values())
+    if len(rows)!=hits:
+        raise ValueError((name,start,end,len(rows),hits))
+    return dict(query=q,hits=hits,articles=rows)
 
 def jobs(year):
     quarters = [('01-01','03-31'),('04-01','06-30'),('07-01','09-30'),('10-01','12-31')]

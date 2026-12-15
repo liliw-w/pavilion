@@ -19,7 +19,7 @@ Weekly screening averages keyword relevance and the calibrated SPECTER2 percenti
 
 ## Past Years
 
-[Past Years](https://liliw-w.github.io/pavilion/#past-years) opens both journal archives ranked by Rising. Select [2025](https://liliw-w.github.io/pavilion/#2025) or [2024](https://liliw-w.github.io/pavilion/#2024) to view just that year. The year follows the first publication date indexed by Europe PMC, including online publication. Preprints are excluded.
+[Past Years](https://liliw-w.github.io/pavilion/#past-years) shows journal papers published from 2020 through 2025, ranked by Rising. Use the year filter to narrow the list or link directly to a year, e.g. [2020](https://liliw-w.github.io/pavilion/#2020). The year follows the first publication date indexed by Europe PMC, including online publication. Preprints are excluded.
 
 Each archive uses the same six searches across four quarters, deduplication, hybrid scoring and field-specific journal policy. Weekly updates refresh citation metrics. To append another historical year through 2025, use the model environment from the refresh workflow and run `python archive_year.py YEAR`. Existing years are protected against replacement. Raw query results and model caches stay outside the published website.
 
