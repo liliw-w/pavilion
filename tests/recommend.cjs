@@ -41,3 +41,26 @@ async function test(){
  console.log('Verified SPECTER2 ranking, related works, trend windows and profile reset')
 }
 test().catch(e=>{console.error(e);process.exitCode=1})
+
+assert(!html.includes('<option value="trending">'))
+ctx.Option=class{constructor(label,value){this.label=label;this.value=value}}
+for(const fallback of ['personal','velocity','rank']){
+ const menu={value:fallback,querySelector(key){
+   return key.includes('velocity')?{index:2}:this.option
+ },add(item,index){
+   assert.equal(index,3)
+   assert.equal(item.value,'trending')
+   assert(!this.option)
+   this.option=item
+   item.remove=()=>delete this.option
+ }}
+ const ready=[{history:[[1,0],[8,0]]}]
+ ctx.syncTrending(menu,[{history:[[1,0],[7,1]]}],fallback)
+ assert(!menu.option)
+ assert.equal(ctx.syncTrending(menu,ready,fallback),fallback)
+ assert(menu.option)
+ menu.value='trending'
+ assert.equal(ctx.syncTrending(menu,ready,fallback),'trending')
+ assert.equal(ctx.syncTrending(menu,[],fallback),fallback)
+ assert(!menu.option)
+}

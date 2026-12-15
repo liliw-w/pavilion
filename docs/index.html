@@ -79,13 +79,13 @@ textarea{display:block;width:100%;border:1px solid #ccc;border-radius:4px;paddin
 <div id="fnav" class="tabs"></div>
 <div class="tools">
 <select id="fyear" aria-label="Publication era"><option value="">All time</option><option value="0">Before 2010</option><option value="1">2010–2015</option><option value="2">2016–2020</option><option value="3">2021 onward</option></select>
-<select class="right" id="fsort" aria-label="Order classics"><option value="rank">Foundation rank</option><option value="early">Oldest first</option><option value="recent">Newest first</option><option value="citations">Citations ↓</option><option value="velocity">Rising ↓</option><option value="trending">Trending ↓</option><option value="liked">Liked only</option></select>
+<select class="right" id="fsort" aria-label="Order classics"><option value="rank">Foundation rank</option><option value="early">Oldest first</option><option value="recent">Newest first</option><option value="citations">Citations ↓</option><option value="velocity">Rising ↓</option><option value="liked">Liked only</option></select>
 </div>
 <div class="trendHint" id="fcolsTrend" hidden></div><div class="grid thead" id="fcols"></div><div id="flist"></div>
 </section>
 <section id="regular"><div id="weekRange" class="hint" style="margin-top:18px"></div>
 <div class="tabs" id="tabs"></div>
-<div class="tools"><select id="pastYear" aria-label="Publication year" hidden><option value="">All time</option></select><select id="month" aria-label="Month"><option value="">All time</option></select><select id="tag" aria-label="Topic"><option value="">All topics</option></select><select id="kind" aria-label="Source"><option value="">All sources</option><option>Journal</option><option>Preprint</option></select><button id="reset" hidden>Reset</button><select id="sort" class="right" aria-label="Sort by"><option value="personal">For you ↓</option><option value="citations">Citations ↓</option><option value="velocity">Rising ↓</option><option value="trending">Trending ↓</option><option value="date">Date ↓</option><option value="liked">Liked only</option></select></div>
+<div class="tools"><select id="pastYear" aria-label="Publication year" hidden><option value="">All time</option></select><select id="month" aria-label="Month"><option value="">All time</option></select><select id="tag" aria-label="Topic"><option value="">All topics</option></select><select id="kind" aria-label="Source"><option value="">All sources</option><option>Journal</option><option>Preprint</option></select><button id="reset" hidden>Reset</button><select id="sort" class="right" aria-label="Sort by"><option value="personal">For you ↓</option><option value="citations">Citations ↓</option><option value="velocity">Rising ↓</option><option value="date">Date ↓</option><option value="liked">Liked only</option></select></div>
 <div class="trendHint" id="colsTrend" hidden></div><div class="grid thead" id="cols"></div><div id="list"></div><button id="more" hidden style="margin:20px auto;padding:10px 20px">Load more</button></section></main><div id="feedback" hidden><span role="status" id="feedbackText"></span><button id="undoLike">Undo</button></div>
 <script src="./recommend.js?v=1"></script>
 <script>
@@ -190,13 +190,24 @@ function trend(p){
  const delta=latest[1]-first[1];
  return {days,delta,rate:delta*daysPerMonth/days}
 }
+function syncTrending(select,rows,fallback){
+ const available=rows.some(p=>trend(p)!==null);
+ const option=select.querySelector('option[value="trending"]');
+ if(available&&!option){
+  const rising=select.querySelector('option[value="velocity"]');
+  select.add(new Option('Trending ↓','trending'),rising.index+1)
+ }else if(!available&&option){
+  if(select.value==='trending')select.value=fallback;
+  option.remove()
+ }
+ return select.value
+}
 function trendNote(id,rows,sort){
  const el=$(id);el.hidden=sort!=='trending';
  if(el.hidden)return;
  const days=rows.map(p=>trend(p)?.days).filter(Boolean);
  const min=Math.min(...days),max=Math.max(...days);
- el.textContent=days.length?'Net citations per month · '+(min===max?max:min+'–'+max)+' days observed · Up to 90 days':
- 'Collecting weekly snapshots. Trending starts after two observations at least 7 days apart.'
+ el.textContent='Net citations per month · '+(min===max?max:min+'–'+max)+' days observed · Up to 90 days'
 }
 function citationSort(){return ['citations','velocity','trending'].includes($('sort').value)}
 const metrics=[
@@ -306,6 +317,7 @@ function renderClassics(){
    return '<button data-fdir="'+(i-1)+'" class="'+(fdir===i-1?'on':'')+'">'+v+(i||saved?'<small>'+total+'</small>':'')+'</button>'
  }).join('');
 let results=pool.filter(p=>(order!=="liked"||state[classicID(p)]?.liked)&&(fdir<0||p.dir===fdir)&&(!yr||String(p.year<2010?0:p.year<2016?1:p.year<2021?2:3)===yr)&&q.every(w=>[p.name,p.title,p.author,p.year,p.venue,p.contribution,p.impact,p.doi,p.pmid,p.role,dirs[p.dir],state[classicID(p)]?.note||''].join(' ').toLowerCase().includes(w)));
+ order=syncTrending($('fsort'),results,'rank');
  $('fcols').innerHTML=metricHeader(order);
  trendNote('fcolsTrend',results,order);
  const value=p=>order==='trending'?(trend(p)?.rate??-Infinity):order==='velocity'?(citationVelocity(p)??-1):order==='citations'?(p.citations??-1):order==='early'?-p.year:order==='recent'?p.year:0;
@@ -343,6 +355,7 @@ topicOptions(inField.filter(matchesSource));
 const sourcePapers=matching.filter(matchesSource).filter(matchesTopic);
 $('tabs').innerHTML=['All papers',...themes].map((v,i)=>'<button data-tab="'+(i-1)+'" class="'+(tab===i-1?'on':'')+'">'+v+'<small>'+sourcePapers.filter(p=>subset(p,i-1)).length+'</small></button>').join('');
 let rows=sourcePapers.filter(p=>subset(p,tab));
+sort=syncTrending($('sort'),rows,defaultSort());
 $('sort').title=sort==='velocity'?metrics[1][2]:sort==='personal'?'Research fit, likes and saved papers':sort==='trending'?'Recent net citations per month':'Sort papers';
 trendNote('colsTrend',rows,sort);
 const order=p=>sort==='trending'?(trend(p)?.rate??-Infinity):sort==='velocity'?(citationVelocity(p)??-1):sort==='citations'?(p.citations??-1):sort==='personal'?recommendations.score(p):0;
