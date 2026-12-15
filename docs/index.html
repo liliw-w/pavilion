@@ -52,8 +52,25 @@ textarea{display:block;width:100%;border:1px solid #ccc;border-radius:4px;paddin
 @media(max-width:950px){.bar{height:auto;flex-wrap:wrap;padding-top:12px;gap:10px}.search{width:35%}nav{width:100%;order:5;justify-content:space-between;height:40px;gap:6px}}
 @media(max-width:680px){.search{width:100%}nav{font-size:12px;gap:4px;overflow-x:auto}}
 .actions a.version{background:transparent;color:#444;border-color:#ccc}
+.account{position:relative;flex:none}
+#login{border:1px solid #ddd;border-radius:20px;padding:6px 12px;font-weight:500;font-size:13px;white-space:nowrap}
+#login img{display:block;width:32px;height:32px;border-radius:50%}
+#login:has(img){padding:0}
+#profile{position:absolute;right:0;top:calc(100% + 9px);width:min(290px,90vw);background:white;padding:16px;border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 24px #0001;z-index:50;font-size:13px;overflow-wrap:anywhere}
+#profile button{display:block;padding:7px 0;text-align:left;font-weight:500}
+#syncStatus{font-size:12px;color:#666;margin:5px 0 10px}
+#stats{border-block:1px solid var(--line);padding:10px 0;margin-bottom:6px}
+#login.warn{outline:2px solid #a54a19}
+@media(min-width:951px){.bar{gap:16px}nav{gap:16px}.search{min-width:120px;flex-shrink:2}}
+@media(max-width:680px){.account{margin-left:auto}}
+@media(max-width:360px){.brand{font-size:18px}}
 </style>
-<header><div class="wrap bar"><button class="brand" id="home"><svg viewBox="0 0 40 44"><path d="M20 2v4M3 14q8 1 17-9 9 10 17 9M7 16h26M10 17v5m20-5v5M2 23q8 1 18-5 10 6 18 5M6 26h28M9 26v12m22-12v12M16 38v-8h8v8M5 38h30M2 42h36"/></svg>The Sutra Pavilion</button><nav id="nav"></nav><label class="search"><span id="lens"></span><input id="q" type="search" placeholder="Search papers or DOI" aria-label="Search"><kbd>/</kbd></label></div></header>
+<header><div class="wrap bar"><button class="brand" id="home"><svg viewBox="0 0 40 44"><path d="M20 2v4M3 14q8 1 17-9 9 10 17 9M7 16h26M10 17v5m20-5v5M2 23q8 1 18-5 10 6 18 5M6 26h28M9 26v12m22-12v12M16 38v-8h8v8M5 38h30M2 42h36"/></svg>The Sutra Pavilion</button><nav id="nav"></nav><label class="search"><span id="lens"></span><input id="q" type="search" placeholder="Search papers or DOI" aria-label="Search"><kbd>/</kbd></label><div class="account">
+<button id="login" hidden aria-label="Sign in with Google" title="Sign in with Google">Sign in</button>
+<div id="profile" hidden><strong id="person"></strong><div id="syncStatus" role="status"></div>
+<div id="stats"></div><button id="importLocal" hidden>Merge browser records</button>
+<button id="retrySync" hidden>Retry sync</button><button id="logout">Sign out</button></div>
+</div></div></header>
 <main class="wrap"><section id="foundation" hidden>
 <div id="fnav" class="tabs"></div>
 <div class="tools">
@@ -84,7 +101,8 @@ const $=id=>document.getElementById(id),icons={thumb:'M7 10H3v11h4V10Zm0 0 5-6V2
 let view=location.hash==='#foundations'?5:location.hash==='#2026'?0:location.hash==='#2025'?2:laterYears.includes(+location.hash.slice(1))?+location.hash.slice(1):3,tab=-1,open=new Set(),notes=new Set(),state={};
 const key='sutra-pavilion-v1',dirs=['Perturbation','Regulatory Genomics','Single-cell'],short=['Pert.','Reg. Gen.','Single-cell'],views={0:'2026',2:'2025',1:'Saved',3:'This Week',5:'Foundations'},fields=['month','tag','kind','min','q','sort'];
 try{state=JSON.parse(localStorage.getItem(key)||'{}')}catch{console.warn('Local storage unavailable')}
-function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{console.warn('Local storage unavailable')}}
+let syncEdit=null;
+function save(id,field){if(syncEdit)return syncEdit(String(id),field);try{localStorage.setItem(key,JSON.stringify(state))}catch{console.warn('Local storage unavailable')}}
 // A newly indexed DOI may connect two older records. Carry both sets of feedback forward.
 for(const p of allPapers)for(const old of p.merged||[]){
  const prior=state[old];if(!prior)continue;
@@ -235,7 +253,7 @@ function notifyLike(id){
 }
 $('undoLike').onclick=()=>{
  state[undoID].liked=!state[undoID].liked;
- save();learn();$('feedback').hidden=true;render()
+ save(undoID,'liked');learn();$('feedback').hidden=true;render()
 };
 function classicRow(p){
  const id=classicID(p), st=state[id]||{},o=open.has(id);
@@ -309,12 +327,12 @@ else if(d.tag){$('tag').value=$('tag').value===d.tag?'':d.tag}
 else if(b.id==='reset'||'clear'in d){clear()}
 else if(d.act){let id=b.closest('article').dataset.i,i=id.startsWith('doi:')?id:+id,k=d.act;
 if(k==='open'||k==='note'){let set=k==='open'?open:notes;set.has(i)?set.delete(i):set.add(i)}
-else{state[i]??={};state[i][k]=!state[i][k];save();if(k==='liked'){learn();notifyLike(i)}}}
+else{state[i]??={};state[i][k]=!state[i][k];save(i,k);if(k==='liked'){learn();notifyLike(i)}}}
 else return;
 render();if('view'in d||b.id==='home')window.scrollTo(0,0)
 });
-$('list').oninput=$('flist').oninput=e=>{let i=e.target.closest('article').dataset.i;state[i]??={};state[i].note=e.target.value;save()};
+$('list').oninput=$('flist').oninput=e=>{let i=e.target.closest('article').dataset.i;state[i]??={};state[i].note=e.target.value;save(i,'note')};
 for(let k of fields)$(k).addEventListener(k==='q'?'input':'change',render);
 document.onkeydown=e=>{if(e.key==='/'&&!['INPUT','TEXTAREA'].includes(e.target.tagName) ){e.preventDefault();$('q').focus()}};
 render();
-</script></html>
+</script><script type="module" src="./account.js"></script></html>

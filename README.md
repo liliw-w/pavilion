@@ -2,7 +2,11 @@
 
 [Open the library](https://liliw-w.github.io/sutra-pavilion/) · [Refresh history](https://github.com/liliw-w/sutra-pavilion/actions/workflows/refresh.yml)
 
-The static site in `docs/` covers Perturbation, Regulatory Genomics and Single-cell. Bookmarks, thumbs-up feedback and notes stay in the current browser and origin. GitHub Actions never reads them.
+The static site in `docs/` covers Perturbation, Regulatory Genomics and Single-cell. Visitors can browse without an account. Guest bookmarks, likes and notes stay in this browser. Sign in with Google to sync them across devices using Cloud Firestore. Select **Merge browser records** in the account menu to move existing guest records to the displayed account. Multiple notes are combined on import. Wait for **Synced** before leaving. Offline edits are held in memory until reconnection. If two devices edit the same field, the last accepted change wins.
+
+Google handles sign-in. The account menu displays your email and avatar. The database stores paper IDs, likes, bookmarks and note text under your Firebase user ID in the US. Other readers cannot access your records through the app. Project administrators can access stored information. Signing out returns to guest mode. Personalized ranking runs in your browser and excludes Foundations likes. GitHub Actions never reads your library.
+
+The public Firebase web configuration in `docs/account.js` identifies the app. Access is enforced by `firestore.rules`, deployed separately through Firebase. Test those rules in the Firestore emulator before publishing any changes. The **Test private libraries** workflow uses only synthetic accounts.
 
 ## Publication schedule
 

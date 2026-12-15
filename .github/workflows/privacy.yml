@@ -20,5 +20,6 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '22'
+      - run: node tests/account.cjs
       - run: npm install --no-save --no-audit firebase@11.10.0 @firebase/rules-unit-testing@4 firebase-tools@14
       - run: npx firebase emulators:exec --project demo-sutra --only firestore "node tests/rules.cjs"
