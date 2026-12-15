@@ -28,7 +28,13 @@ class CitationTests(unittest.TestCase):
     @patch('citations.collect',return_value={})
     def test_outage_keeps_counts(self, collect):
         doc=update.PAGE.read_text()
-        result=update.update_citations(doc,date(2026,12,19),doc)
+        result=update.update_citations(doc,date(2026,12,19),doc,foundation_records={})
         update.validate(result)
         for k in ['papers','journals2025','foundations']:
             self.assertEqual(update.read(doc,k),update.read(result,k))
+
+    def test_classic_metrics_preserve_rank(self):
+        rows = [dict(doi="10.1000/demo", global_rank=7, cites=18, year=2024)]
+        citations.refresh_foundations(rows, date(2026,12,15), {"10.1000/demo":(28, "2023-08-17")})
+        self.assertEqual(rows[0], dict(doi="10.1000/demo", global_rank=7, cites=18, year=2024,
+                                      citations=28, date="2023-08-17", citedOn="2026-12-15"))

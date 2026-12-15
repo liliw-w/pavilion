@@ -162,7 +162,7 @@ def journal_page(doc):
     template=Path('core-template.html').read_text().replace('<!--rows-->','\n'.join(body))
     return template.replace('<!--years-->',''.join('<option>'+y+'</option>' for y in years))
 
-def update_citations(doc, today, prior, counts=None):
+def update_citations(doc, today, prior, counts=None, foundation_records=None):
     names = ('papers', 'journals2025')
     groups = [read(doc, name) for name in names]
     previous = {citations.doi(p['url']):dict(citations=p['citations'], citedOn=p['citedOn'])
@@ -175,7 +175,9 @@ def update_citations(doc, today, prior, counts=None):
     for name, group in zip(names, groups):
         citations.apply(group, counts, today, previous)
         doc = put(doc, name, group)
-    return doc
+    classics = read(doc, 'foundations')
+    citations.refresh_foundations(classics, today, foundation_records)
+    return put(doc, 'foundations', classics)
 
 
 def weekly(doc,today,preview=False):
@@ -200,6 +202,10 @@ def validate(doc):
     assert len(a)>=3200 and len(read(doc,'foundations'))>=100
     assert len({p['i'] for p in a})==len(a)
     assert read(doc,'semanticQueries')==hybrid.QUERIES
+    for p in read(doc,'foundations'):
+        if 'citations' in p:
+            assert type(p['citations']) is int and p['citations']>=0
+            assert date.fromisoformat(p['date'])<=date.fromisoformat(p['citedOn'])
     for p in a:
         if 'citations' in p:
             assert type(p['citations']) is int and p['citations'] >= 0

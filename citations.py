@@ -22,8 +22,8 @@ def doi(url):
     return value
 
 
-def fetch(ids):
-    args = urlencode({'filter':'doi:'+'|'.join(ids),'per_page':100,'select':'doi,cited_by_count'},safe='/:|')
+def fetch(ids, include_dates=False):
+    args = urlencode({'filter':'doi:'+'|'.join(ids),'per_page':100,'select':'doi,cited_by_count,publication_date'},safe='/:|')
     url = 'https://api.openalex.org/works?' + args
     for attempt in range(4):
         try:
@@ -34,7 +34,10 @@ def fetch(ids):
                 k = doi(row['doi'] or '')
                 n = row['cited_by_count']
                 if k in ids and type(n) is int and n >= 0:
-                    result[k] = max(n,result.get(k,0))
+                    if include_dates:
+                        result[k] = (n, row.get('publication_date'))
+                    else:
+                        result[k] = max(n,result.get(k,0))
             return result
         except Exception as exc:
             if attempt == 3:
@@ -66,3 +69,21 @@ def apply(papers, counts, today, previous):
         else:
             p.pop('citations', None)
             p.pop('citedOn', None)
+
+def refresh_foundations(papers, today, records=None):
+    """Update displayed metrics without changing the editorial ranking."""
+    ids = [doi(p['doi']) for p in papers]
+    if records is None:
+        records = {}
+        for i in range(0, len(ids), 40):
+            records.update(fetch(ids[i:i+40], include_dates=True))
+    for paper, identifier in zip(papers, ids):
+        if identifier not in records:
+            continue
+        n, published = records[identifier]
+        published = published or paper.get('date')
+        if not published or published > str(today):
+            continue
+        paper.update(date=published, citations=n, citedOn=str(today))
+    if len(records) < len(set(ids)):
+        print('::warning::Some Foundations lookups were unavailable. Retaining previous metrics.')
