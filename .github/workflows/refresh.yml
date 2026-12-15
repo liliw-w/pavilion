@@ -1,7 +1,7 @@
 name: Refresh library
 on:
   schedule:
-    - cron: '0 8 * * 1,6'
+    - cron: '0 8 * * 1'
       timezone: America/New_York
     - cron: '0 9 14 12 *'
       timezone: America/New_York
