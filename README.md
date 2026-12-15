@@ -1,0 +1,20 @@
+# The Sutra Pavilion
+
+[Open the library](https://liliw-w.github.io/sutra-pavilion/) · [Refresh history](https://github.com/liliw-w/sutra-pavilion/actions/workflows/refresh.yml)
+
+The static site in `docs/` covers Perturbation, Regulatory Genomics and Single-cell. Bookmarks, thumbs-up feedback and notes stay in the current browser and origin. GitHub Actions never reads them.
+
+## Publication schedule
+
+All times follow America/New_York, including daylight saving time. GitHub may queue a run before it starts. The last successful issue remains online while a new one builds.
+
+- Every Saturday at 8 AM, This Week replaces the previous issue with the completed Saturday through Friday window. Earlier results appear under their publication year. Europe PMC queries overlap the previous two weeks to pick up delayed indexing. arXiv failures produce a warning and the next run retries the overlap. Papers indexed later than the overlap can be missed.
+- Every December 14 at 9 AM, Foundations checks the curated list against Europe PMC, refreshes citations and correction links, and ranks papers again. The three editorial ratings retain their 30/30/40 weights. Citations break ties. A missing record, DOI mismatch or detected retraction stops publication for review. Changes to the curated membership and ratings require editorial review.
+
+Weekly ranking averages keyword relevance and the calibrated SPECTER2 percentile for each field. The highest score determines the primary field. Preprints must exceed 80. Published work must qualify for the field in [the journal list](docs/core-journals.csv) and pass its journal threshold. There is no weekly quota. Matching journal articles supersede drafts. The model uses fixed research queries and a frozen calibration sample independent of Foundations.
+
+## Operations
+
+In **Actions → Refresh library → Run workflow**, select **test** to preview both jobs without committing. Choose **weekly** or **annual** to rebuild and publish. An earlier issue cannot overwrite a newer one. The workflow checks file hashes for the document encoder, validates data and commits generated pages before calling **Publish Pages**. To redeploy the current files without refreshing, run **Publish Pages** directly.
+
+Run `python3 update.py check` from the repository root for offline validation. The refresh workflow contains the Python environment and dependency versions. Keep the public repository free of credentials and private reading history.
