@@ -50,9 +50,6 @@ def annual(doc,today):
         p.update({'rank':counts[p['dir']],'global':i})
     assert max(counts.values())<=50
     doc=put(put(doc,'foundations',papers),'edition',today.year)
-    stamp=today.strftime('%B %d, %Y').replace(' 0',' ')
-    doc,n=re.subn(r'<b>\d{4} edition · [^<]+</b> · \d+ selected papers',f'<b>{today.year} edition · {stamp}</b> · {len(papers)} selected papers',doc)
-    assert n==1
     print('Verified and ranked',len(papers),'publications')
     return doc
 
